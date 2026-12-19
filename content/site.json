@@ -1,9 +1,9 @@
 {
   "title": "L3+ Companion",
   "tagline": "Học · Thực hành · Tự kiểm tra — từ L2c lên L3a (AI Specialist) trong 4 tuần",
-  "repoEditBase": "",
+  "repoEditBase": "https://github.com/viet2109/l3_ai_training/edit/main/",
   "program": {
-    "name": "L3+ AI Training Program · Batch 1",
+    "name": "Lộ trình L3+ · AI Agent trong 4 tuần",
     "format": "1 mentor : 2 mentee · tự học có hướng dẫn · máy cá nhân + AI license cá nhân",
     "kickoff": "2026-12-18",
     "demoFrom": "2027-01-14",

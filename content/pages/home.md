@@ -1,6 +1,6 @@
 # L3+ Companion
 
-Người bạn đồng hành cho **L3+ AI Training Program · Batch 1**: học từng checkpoint, làm lab, tự kiểm tra bằng câu hỏi tình huống, và mang **bằng chứng** đến buổi checkpoint với mentor.
+Người bạn đồng hành cho **lộ trình L3+ (L2c → L3a · AI Specialist)**: học từng checkpoint, làm lab, tự kiểm tra bằng câu hỏi tình huống, và mang **bằng chứng** đến buổi checkpoint với mentor.
 
 {{today}}
 

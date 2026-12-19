@@ -416,7 +416,7 @@
           h += '<div class="today-title">Còn ' + days + ' ngày nữa bắt đầu <b>' + esc(w.first.title) + '</b></div>' +
             '<p>Chuẩn bị trước: đọc <a href="#/p/setup">Tuần 0 · Chuẩn bị</a> và <a href="#/p/how">Cách học & đánh giá</a>.</p>';
         } else if (w.after) {
-          h += '<div class="today-title">Chương trình Batch 1 đã kết thúc 🎉</div>' +
+          h += '<div class="today-title">Lộ trình 4 tuần đã kết thúc 🎉</div>' +
             '<p>Tiếp tục ôn bằng <a href="#/review">Ôn tập trắc nghiệm</a>, hoàn thiện <a href="#/p/project">Mock Project</a> và chuẩn bị làm mentor cho batch sau.</p>';
         } else {
           h += '<div class="today-title">Bạn đang ở <b>' + esc(w.title) + '</b> <span class="muted">(' + dd(parseDate(w.from)) + ' – ' + dd(parseDate(w.to)) + ' · ' + esc(w.hours) + ')</span></div>';
