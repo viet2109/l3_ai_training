@@ -1,0 +1,233 @@
+{
+  "module": "cp2",
+  "questions": [
+    {
+      "id": "cp2-q1",
+      "tier": "must",
+      "type": "single",
+      "q": "Thư mục skill tên `testcase-writer`. Giá trị `name` nào trong frontmatter là **hợp lệ**?",
+      "options": [
+        "`Testcase-Writer`",
+        "`testcase-writer`",
+        "`testcase_writer`",
+        "`-testcase-writer`"
+      ],
+      "fixed": true,
+      "answer": [1],
+      "explain": "`name`: 1–64 ký tự, **chữ thường, số, gạch nối**, không bắt đầu/kết thúc bằng gạch nối, không có hai gạch nối liền nhau, và **phải trùng tên thư mục**. Chữ hoa và dấu gạch dưới đều không hợp lệ."
+    },
+    {
+      "id": "cp2-q2",
+      "tier": "must",
+      "type": "single",
+      "q": "Bạn cài 30 skill. Khi mở một phiên mới, agent **đã nạp gì** vào ngữ cảnh?",
+      "options": [
+        "Toàn bộ SKILL.md và references của cả 30 skill",
+        "Chỉ metadata (name + description) của 30 skill; body chỉ nạp khi skill được kích hoạt; references/scripts chỉ khi cần",
+        "Không nạp gì; người dùng phải gọi tên skill thì mới biết có skill",
+        "Chỉ skill được dùng gần nhất"
+      ],
+      "answer": [1],
+      "explain": "**Progressive disclosure (3 tầng)**: metadata luôn có (rất ít token) → body SKILL.md khi skill khớp việc → file trong `references/`, `scripts/` khi quy trình cần. Nhờ vậy cài nhiều skill mà không làm phình ngữ cảnh."
+    },
+    {
+      "id": "cp2-q3",
+      "tier": "must",
+      "type": "single",
+      "q": "Skill `testcase-writer` **không bao giờ kích hoạt** khi người dùng gõ “viết kịch bản kiểm thử cho ticket này”. Nguyên nhân khả dĩ nhất và cách sửa?",
+      "options": [
+        "Model yếu, cần đổi model",
+        "Description thiếu tín hiệu kích hoạt (cụm từ người dùng hay dùng, ví dụ “kịch bản kiểm thử”, “ticket”); bổ sung rồi chạy lại trigger test",
+        "SKILL.md quá ngắn, cần viết dài thêm phần thân",
+        "Cần thêm nhiều script vào thư mục scripts/"
+      ],
+      "answer": [1],
+      "explain": "Agent quyết định nạp skill bằng cách **so khớp việc cần làm với description** (lúc đó nó chưa đọc body). Skill “ngủ quên” (recall thấp) thường do description thiếu động từ, thuật ngữ, cách hỏi thực tế, kể cả tiếng Việt lẫn tiếng Anh. Sửa xong phải **chạy lại toàn bộ trigger test**."
+    },
+    {
+      "id": "cp2-q4",
+      "tier": "must",
+      "type": "single",
+      "q": "Team muốn **mọi lần** agent sửa file `.ts` đều phải chạy lint. Nên dùng gì?",
+      "options": [
+        "Viết vào SKILL.md: “Luôn chạy lint sau khi sửa file .ts”",
+        "Ghi vào CLAUDE.md để agent nhớ",
+        "Hook (ví dụ PostToolUse sau khi ghi/sửa file) chạy lint một cách tất định",
+        "Tạo subagent chuyên chạy lint"
+      ],
+      "answer": [2],
+      "explain": "Rule of thumb: **“bắt buộc luôn xảy ra” → Hook**, không phải lời dặn. Lời dặn trong skill/CLAUDE.md có thể bị bỏ qua; hook là code chạy theo sự kiện, không phụ thuộc model có “nhớ” hay không."
+    },
+    {
+      "id": "cp2-q5",
+      "tier": "must",
+      "type": "single",
+      "q": "Trong SKILL.md, cách viết vòng kiểm tra nào **đúng**?",
+      "options": [
+        "“Chạy validate, có lỗi thì sửa cho đến khi hết lỗi.”",
+        "“Chạy validate. Có lỗi → sửa → chạy lại, tối đa 3 vòng. Hết 3 vòng còn lỗi thì dừng và báo người dùng danh sách lỗi.”",
+        "“Tự kiểm tra kỹ kết quả bằng mắt trước khi trả lời.”",
+        "“Không cần validate nếu tự tin vào kết quả.”"
+      ],
+      "answer": [1],
+      "explain": "Gateway của module Skill yêu cầu **mọi vòng validate → sửa phải có giới hạn** và nói rõ **làm gì khi hết lượt**. “Sửa cho đến khi hết lỗi” có thể thành vòng lặp vô hạn, tốn chi phí không kiểm soát."
+    },
+    {
+      "id": "cp2-q6",
+      "tier": "must",
+      "type": "single",
+      "q": "Đồng nghiệp chia sẻ một skill “tự động dọn dẹp repo” tìm thấy trên mạng. Việc **đầu tiên** bạn nên làm?",
+      "options": [
+        "Cài ngay vì skill nào cũng chạy trong sandbox an toàn",
+        "Đọc kỹ SKILL.md và mọi script trong đó như review code: skill chạy với **quyền của agent**, tức quyền của bạn",
+        "Hỏi model xem skill có an toàn không rồi cài",
+        "Cài thử trên repo thật và theo dõi"
+      ],
+      "answer": [1],
+      "explain": "Skill không tự chạy: agent thực thi script bằng **tool và quyền nó đang có**. Một skill độc hại có thể xoá file hoặc gửi dữ liệu ra ngoài. Review skill như review **cả prompt lẫn code**."
+    },
+    {
+      "id": "cp2-q7",
+      "tier": "should",
+      "type": "single",
+      "q": "Trigger test 20 câu: skill kích hoạt 12 lần, trong đó 9 lần đúng (câu có nhãn “nên”). Tổng cộng có 10 câu nhãn “nên”. Precision và recall là bao nhiêu?",
+      "options": [
+        "Precision 75%, recall 90%",
+        "Precision 90%, recall 75%",
+        "Precision 60%, recall 45%",
+        "Precision 45%, recall 60%"
+      ],
+      "fixed": true,
+      "answer": [0],
+      "explain": "**Precision** = đúng / số lần kích hoạt = 9/12 = **75%** (skill hay “chen ngang”). **Recall** = đúng / số câu nên kích hoạt = 9/10 = **90%**. Muốn tăng precision: thêm phần “khi nào KHÔNG dùng” vào description."
+    },
+    {
+      "id": "cp2-q8",
+      "tier": "should",
+      "type": "multi",
+      "q": "Bước nào trong skill nên ở **mức tự do thấp** (script cố định, chạy đúng lệnh)? *(chọn tất cả đáp án đúng)*",
+      "options": [
+        "Kiểm tra file test case có đúng schema không",
+        "Xoá dữ liệu test trên môi trường dùng chung",
+        "Đặt tên test case sao cho dễ hiểu",
+        "Deploy bản build lên môi trường staging"
+      ],
+      "answer": [0, 1, 3],
+      "explain": "Mức tự do **thấp** dành cho việc **dễ vỡ, nguy hiểm hoặc cần nhất quán tuyệt đối**: validate, xoá, deploy. Việc cần phán đoán như đặt tên thì để mức **cao** (hướng dẫn bằng lời)."
+    },
+    {
+      "id": "cp2-q9",
+      "tier": "should",
+      "type": "single",
+      "q": "Skill mới viết cho kết quả “trông chuyên nghiệp hơn”. Làm sao chứng minh nó **đáng giữ**?",
+      "options": [
+        "Hỏi model đánh giá skill của chính nó",
+        "Chạy cùng 3–5 input **không có skill (baseline)** và **có skill**, so sánh bằng tiêu chí cụ thể (đúng nghiệp vụ, đủ case, thời gian review)",
+        "Đếm số dòng của SKILL.md, càng dài càng tốt",
+        "Dùng thử một tuần rồi hỏi cảm nhận"
+      ],
+      "answer": [1],
+      "explain": "Phát triển skill **dựa trên đánh giá**: baseline → skill tối thiểu → đo → cải tiến. Skill nhỏ nhất mà thắng baseline là tốt nhất; mỗi dòng thừa đều tốn token và làm loãng chỉ dẫn."
+    },
+    {
+      "id": "cp2-q10",
+      "tier": "should",
+      "type": "single",
+      "q": "SKILL.md đã dài 1.200 dòng vì chứa toàn bộ hướng dẫn kỹ thuật thiết kế test. Nên cải thiện thế nào?",
+      "options": [
+        "Giữ nguyên, càng chi tiết càng tốt",
+        "Giữ quy trình chính trong SKILL.md (gọn), tách hướng dẫn chi tiết sang `references/*.md` (một cấp) và chỉ dẫn “đọc khi cần”",
+        "Chia thành 10 skill nhỏ có description giống nhau",
+        "Chuyển toàn bộ vào CLAUDE.md"
+      ],
+      "answer": [1],
+      "explain": "Body nạp **toàn bộ** khi skill kích hoạt, nên giữ gọn (khuyến nghị dưới ~500 dòng). Chi tiết đưa vào `references/` để chỉ tốn token khi thật sự cần. Đưa vào CLAUDE.md là sai chỗ, vì nó nạp cho **mọi** việc."
+    },
+    {
+      "id": "cp2-q11",
+      "tier": "could",
+      "type": "multi",
+      "q": "Skill dùng chung cho cả team cần những gì để được quản lý như một **tài sản có kiểm soát**? *(chọn tất cả đáp án đúng)*",
+      "options": [
+        "Owner chịu trách nhiệm",
+        "Version (ví dụ semantic version trong metadata) và changelog",
+        "Kết quả eval đi kèm mỗi bản phát hành, thay đổi qua review (PR)",
+        "Mỗi người tự sửa bản copy riêng cho tiện"
+      ],
+      "answer": [0, 1, 2],
+      "explain": "Skill là tài sản của team: **owner, version, changelog, review, eval, chính sách ngừng dùng**. Mỗi người tự sửa bản riêng sẽ tạo ra nhiều phiên bản trôi dạt, không ai biết bản nào đúng."
+    }
+  ],
+  "interview": [
+    {
+      "id": "cp2-iv1",
+      "tier": "must",
+      "q": "Giải thích cơ chế nạp 3 tầng của skill. Vì sao nó cho phép cài hàng chục skill mà không làm “phình” ngữ cảnh?",
+      "look": [
+        "Tầng 1: metadata (name + description) luôn có",
+        "Tầng 2: body SKILL.md khi skill khớp việc",
+        "Tầng 3: references/scripts/assets khi quy trình cần; với script thì chỉ output vào ngữ cảnh",
+        "Liên hệ được với skill của mình: phần nào nằm ở tầng nào"
+      ],
+      "followup": "Nếu description viết sai thì tầng 2 và 3 có bao giờ được dùng không?",
+      "evidence": "Thư mục skill của mock project"
+    },
+    {
+      "id": "cp2-iv2",
+      "tier": "must",
+      "q": "Đọc description skill của bạn và giải thích vì sao nó kích hoạt đúng. Bạn đã kiểm chứng bằng cách nào?",
+      "look": [
+        "Công thức: làm gì + khi nào dùng + khi nào không dùng",
+        "Có từ khoá, cách hỏi thực tế của người dùng",
+        "Trigger test có nhãn (nên/không nên), chạy mỗi câu trong phiên mới",
+        "Đã sửa description dựa trên kết quả và chạy lại"
+      ],
+      "followup": "Precision thấp và recall thấp, mỗi trường hợp bạn sửa description theo hướng nào?",
+      "evidence": "Bảng trigger test"
+    },
+    {
+      "id": "cp2-iv3",
+      "tier": "must",
+      "q": "Cho 3 yêu cầu: (a) luôn format code trước commit, (b) quy trình viết release note, (c) đọc dữ liệu từ Jira. Mỗi cái bạn dùng Skill, Hook, MCP hay CLAUDE.md? Vì sao?",
+      "look": [
+        "(a) Hook: bắt buộc luôn xảy ra, tất định",
+        "(b) Skill: quy trình chuyên môn cho một loại việc",
+        "(c) MCP/tool: truy cập hệ thống ngoài",
+        "Biết CLAUDE.md dành cho quy ước áp dụng mọi việc trong repo"
+      ]
+    },
+    {
+      "id": "cp2-iv4",
+      "tier": "must",
+      "q": "Skill của bạn có script nào? Script đó chạy với quyền gì, và vì sao bạn để phần đó là script thay vì để model tự làm?",
+      "look": [
+        "Skill chạy bằng tool/quyền của agent",
+        "Script làm phần tất định: chính xác hơn, rẻ hơn",
+        "Biết rủi ro script phá huỷ, không tự động retry",
+        "Có vòng validate → sửa có giới hạn"
+      ],
+      "evidence": "File scripts/ + đoạn quy trình trong SKILL.md"
+    },
+    {
+      "id": "cp2-iv5",
+      "tier": "should",
+      "q": "Bạn chứng minh skill thắng baseline thế nào?",
+      "look": [
+        "Cùng input, chạy không skill và có skill",
+        "Tiêu chí đo cụ thể (đúng nghiệp vụ, đủ case, đúng format, thời gian review)",
+        "Skill nhỏ nhất thắng baseline là tốt nhất"
+      ],
+      "evidence": "`results.md` so sánh baseline"
+    },
+    {
+      "id": "cp2-iv6",
+      "tier": "could",
+      "q": "Nếu skill của bạn được cả phòng dùng, bạn quản lý vòng đời của nó thế nào?",
+      "look": [
+        "Owner, version, changelog",
+        "Thay đổi qua PR + chạy lại eval/trigger test",
+        "Phân phối: repo dự án hoặc plugin; chính sách ngừng dùng bản cũ"
+      ]
+    }
+  ]
+}

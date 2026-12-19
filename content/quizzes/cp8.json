@@ -1,0 +1,189 @@
+{
+  "module": "cp8",
+  "questions": [
+    {
+      "id": "cp8-q1",
+      "tier": "must",
+      "type": "single",
+      "q": "Câu nào mô tả **đúng nhất** vai trò của harness?",
+      "options": [
+        "Harness là model ngôn ngữ đã được tinh chỉnh cho lập trình",
+        "Harness là code bao quanh model: gọi model trong vòng lặp, thực thi tool model đề xuất, kiểm soát ngữ cảnh, quyền, giới hạn và ghi nhật ký",
+        "Harness là thư mục chứa các skill",
+        "Harness là giao diện chat"
+      ],
+      "answer": [1],
+      "explain": "**Model đề xuất, harness thực thi.** Harness biến một lần gọi model thành agent làm việc được. Claude Code và Claude Agent SDK là harness có sẵn; vòng lặp ~200 dòng trong lab CP4 là harness tự viết."
+    },
+    {
+      "id": "cp8-q2",
+      "tier": "must",
+      "type": "single",
+      "q": "Bộ phận nào của harness chịu trách nhiệm **đọc `stop_reason` và quyết định có chạy tiếp hay không**?",
+      "options": ["Tracer", "Skill loader", "Loop controller", "Context manager"],
+      "answer": [2],
+      "explain": "**Loop controller** gọi model, đọc `stop_reason` (`tool_use`, `end_turn`, `max_tokens`, `refusal`…) và quyết định vòng tiếp theo. Tracer ghi nhật ký; context manager dựng request; skill loader nạp skill."
+    },
+    {
+      "id": "cp8-q3",
+      "tier": "must",
+      "type": "single",
+      "q": "Skill `testcase-writer` có bước `node scripts/validate_cases.mjs`. Bạn cài nó vào một harness **không có tool shell/thực thi code**. Điều gì xảy ra?",
+      "options": [
+        "Skill vẫn chạy script bình thường vì script nằm trong thư mục skill",
+        "Script **không chạy được**: skill không thể làm nhiều hơn tool và quyền mà harness cung cấp",
+        "Model sẽ tự mô phỏng kết quả script một cách chính xác",
+        "Harness tự cài thêm shell"
+      ],
+      "answer": [1],
+      "explain": "Skill chỉ là **file tĩnh**; harness mới cung cấp tool để thực thi. Không có shell thì vòng validate → sửa bị gãy. Phải kiểm tra harness có **đủ tool** mà skill cần."
+    },
+    {
+      "id": "cp8-q4",
+      "tier": "must",
+      "type": "single",
+      "q": "Khi khởi động một phiên, harness đưa gì của các skill vào ngữ cảnh?",
+      "options": [
+        "Toàn bộ SKILL.md và scripts",
+        "Chỉ **name + description** của mỗi skill; SKILL.md được nạp khi skill được chọn",
+        "Không đưa gì",
+        "Chỉ danh sách tên thư mục"
+      ],
+      "answer": [1],
+      "explain": "Quy trình H02: **quét → đưa name + description → model chọn → nạp SKILL.md → đọc file/chạy script qua tool của harness**. Đây là 3 tầng nạp đã học ở CP2, nhìn từ phía harness."
+    },
+    {
+      "id": "cp8-q5",
+      "tier": "must",
+      "type": "single",
+      "q": "Giới hạn “tối đa 25 vòng” và “không bao giờ chạy `git push --force`” nên được đặt ở đâu?",
+      "options": [
+        "Trong system prompt, viết hoa cho rõ",
+        "Trong **code/cấu hình của harness**: limits, permissions, hook",
+        "Trong README",
+        "Trong description của skill"
+      ],
+      "answer": [1],
+      "explain": "Roadmap H01: **giới hạn và quyền nằm trong code của harness, không nằm trong prompt**. Prompt dành cho phán đoán; việc bắt buộc phải được enforce tất định."
+    },
+    {
+      "id": "cp8-q6",
+      "tier": "should",
+      "type": "single",
+      "q": "Hook PreToolUse của Claude Code muốn **chặn** một lệnh Bash và cho model biết lý do. Cách đơn giản nhất?",
+      "options": [
+        "In lý do ra stdout và thoát mã 0",
+        "In lý do ra **stderr** và thoát **mã 2**",
+        "Ghi lý do vào file log rồi thoát mã 1",
+        "Xoá lệnh khỏi transcript"
+      ],
+      "answer": [1],
+      "explain": "Với hook dạng command: **mã thoát 2 = chặn**, nội dung `stderr` được gửi lại cho model; mã 0 = cho qua. Ngoài ra có thể in JSON với `permissionDecision: \"deny\"` và lý do."
+    },
+    {
+      "id": "cp8-q7",
+      "tier": "should",
+      "type": "single",
+      "q": "Team muốn: sau **mỗi lần** agent ghi file `out/*.json`, tự động chạy validator và báo lỗi cho agent sửa. Dùng gì?",
+      "options": [
+        "Hook **PostToolUse** với matcher `Write|Edit`",
+        "Hook SessionStart",
+        "Thêm câu nhắc vào CLAUDE.md",
+        "Hook UserPromptSubmit"
+      ],
+      "answer": [0],
+      "explain": "**PostToolUse** chạy **sau** khi tool chạy xong, rất hợp để validate/lint/format file vừa ghi và phản hồi lỗi cho model. PreToolUse dùng để **chặn trước**; SessionStart chạy khi mở phiên; UserPromptSubmit chạy khi người dùng gửi prompt."
+    },
+    {
+      "id": "cp8-q8",
+      "tier": "should",
+      "type": "single",
+      "q": "Khác biệt giữa **agent harness** và **evaluation harness**?",
+      "options": [
+        "Không khác nhau",
+        "Agent harness chạy agent cho việc thật; evaluation harness chạy agent **nhiều lần** trên **bộ test** và chấm điểm (pass@k, pass^k)",
+        "Evaluation harness chỉ dành cho model, không dành cho agent",
+        "Agent harness luôn là Claude Code, evaluation harness luôn là tự viết"
+      ],
+      "answer": [1],
+      "explain": "Evaluation harness là nền tảng của **eval-driven development**: viết eval trước, mỗi lỗi production thành một ca test, đo trước–sau khi thay đổi prompt/model/tool."
+    },
+    {
+      "id": "cp8-q9",
+      "tier": "should",
+      "type": "single",
+      "q": "Team có 2 người, muốn agent sinh test case từ story trong repo. Bạn khuyên bắt đầu thế nào?",
+      "options": [
+        "Tự viết harness từ đầu để chủ động",
+        "Bắt đầu với **harness có sẵn** (Claude Code / Agent SDK) + skill + hook; chỉ tự viết khi cần kiểm soát mà harness có sẵn không cho",
+        "Không cần harness, chỉ cần prompt tốt",
+        "Mua một framework multi-agent lớn"
+      ],
+      "answer": [1],
+      "explain": "Roadmap H01 best practice: **bắt đầu với harness có sẵn**; tự viết chỉ khi có lý do rõ (log riêng, duyệt tuỳ biến, guard đặc thù)."
+    },
+    {
+      "id": "cp8-q10",
+      "tier": "could",
+      "type": "single",
+      "q": "Agent chạy lệnh shell trên máy bạn. Ngoài permission và hook, lớp phòng thủ nào giới hạn **phạm vi file và mạng** mà agent chạm được?",
+      "options": ["Prompt caching", "**Sandbox** (giới hạn filesystem/network)", "Compaction", "Subagent"],
+      "answer": [1],
+      "explain": "**Sandbox** là lớp phòng thủ chiều sâu: kể cả khi một lệnh lọt qua permission/hook, nó vẫn bị giới hạn trong thư mục và mạng cho phép."
+    }
+  ],
+  "interview": [
+    {
+      "id": "cp8-iv1",
+      "tier": "must",
+      "q": "Harness là gì? Giải thích bằng lời của bạn, kèm một phép so sánh.",
+      "look": [
+        "Code bao quanh model: vòng lặp, tool, ngữ cảnh, quyền, giới hạn, nhật ký",
+        "Model đề xuất, harness thực thi",
+        "Ví dụ Claude Code / Agent SDK / vòng lặp tự viết"
+      ]
+    },
+    {
+      "id": "cp8-iv2",
+      "tier": "must",
+      "q": "Đi qua bảng harness-map của mock project: bộ phận nào bạn đã có, ở đâu, bộ phận nào chưa có?",
+      "look": [
+        "Đủ 8 bộ phận",
+        "Chỉ được vị trí cụ thể (file, cấu hình)",
+        "Biết bộ phận còn thiếu và cách bổ sung"
+      ],
+      "evidence": "`harness-map.md`"
+    },
+    {
+      "id": "cp8-iv3",
+      "tier": "must",
+      "q": "Harness phát hiện, nạp và chạy một skill như thế nào? Skill của bạn cần những tool nào từ harness?",
+      "look": [
+        "Quét → name + description → chọn → nạp SKILL.md → đọc file/chạy script qua tool",
+        "Skill không vượt quá tool/quyền của harness",
+        "Liệt kê được tool mà skill của mình cần"
+      ]
+    },
+    {
+      "id": "cp8-iv4",
+      "tier": "should",
+      "q": "Bạn đã cấu hình quyền và hook gì? Vì sao những thứ đó là hook/quyền chứ không phải lời dặn trong prompt?",
+      "look": [
+        "allow/ask/deny có lý do",
+        "PreToolUse chặn nguy hiểm, PostToolUse validate",
+        "Việc bắt buộc luôn xảy ra → tất định"
+      ],
+      "evidence": "`.claude/settings.json` + `npm run cp8:test`"
+    },
+    {
+      "id": "cp8-iv5",
+      "tier": "could",
+      "q": "Nếu phải đánh giá agent của bạn trước khi cho cả team dùng, bạn sẽ dựng evaluation harness thế nào?",
+      "look": [
+        "Bộ task đại diện + grader (code/model/người)",
+        "Chạy nhiều lần, đo pass^k, chi phí, độ trễ",
+        "Lỗi gặp phải biến thành ca regression"
+      ]
+    }
+  ]
+}

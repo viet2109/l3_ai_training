@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+
+# Kết quả chạy lab (tạo lại được)
+labs/**/out/
+labs/**/traces/
+labs/cp3-mcp/data/
+labs/cp3-mcp/audit.log
+

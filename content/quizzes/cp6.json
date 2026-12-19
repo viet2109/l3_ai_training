@@ -1,0 +1,227 @@
+{
+  "module": "cp6",
+  "questions": [
+    {
+      "id": "cp6-q1",
+      "tier": "must",
+      "type": "single",
+      "q": "Hệ thống nhận 3 loại input rõ rệt (story API, story UI, báo lỗi), mỗi loại có quy trình xử lý **biết trước**. Pattern phù hợp nhất?",
+      "options": [
+        "Orchestrator-workers: lead tự lập kế hoạch cho từng input",
+        "**Routing**: phân loại input rồi đưa vào nhánh chuyên biệt",
+        "Autonomous agent với 20 tool",
+        "Voting: chạy 5 lần lấy đa số"
+      ],
+      "answer": [1],
+      "explain": "Đường đi **biết trước** theo loại input → **routing**. Orchestrator-workers dành cho trường hợp **không biết trước** cần những phần việc nào; dùng ở đây chỉ thêm chi phí và rủi ro."
+    },
+    {
+      "id": "cp6-q2",
+      "tier": "must",
+      "type": "single",
+      "q": "Nhận một **epic 15 story** chưa rõ story nào cần phân tích sâu, story nào chỉ cần kiểm tra nhanh. Pattern nào hợp lý?",
+      "options": [
+        "Prompt chaining cố định 5 bước cho mọi story",
+        "**Orchestrator-workers**: lead đánh giá, lập kế hoạch động, giao việc cho worker và tổng hợp",
+        "Một lần gọi model duy nhất với cả epic",
+        "Routing theo độ dài story"
+      ],
+      "answer": [1],
+      "explain": "Khi **không biết trước** cần những phần việc gì và bao nhiêu, cần một “người quản lý” lập kế hoạch động: đó là **orchestrator-workers**. Lead lên kế hoạch, giao việc (worker có ngữ cảnh riêng), rồi tổng hợp."
+    },
+    {
+      "id": "cp6-q3",
+      "tier": "must",
+      "type": "multi",
+      "q": "Lỗi nào là **tạm thời**, nên retry có giới hạn với backoff + jitter? *(chọn tất cả đáp án đúng)*",
+      "options": [
+        "429 Too Many Requests",
+        "529 Overloaded / 503",
+        "Timeout khi gọi model",
+        "401 Unauthorized"
+      ],
+      "answer": [0, 1, 2],
+      "explain": "429/529/5xx/timeout là **tạm thời**: retry với backoff + jitter, tôn trọng `retry-after`, tối đa ~3 lần. **401/403 là vĩnh viễn/bảo mật**: không bao giờ retry, dừng và báo người."
+    },
+    {
+      "id": "cp6-q4",
+      "tier": "must",
+      "type": "single",
+      "q": "Orchestrator đã dùng hết ngân sách bước khi evaluator mới chấm 0,81 (ngưỡng 0,85). Hành vi đúng?",
+      "options": [
+        "Báo lỗi chung chung “Thất bại” và không trả gì",
+        "Trả **bản tốt nhất hiện có (best-so-far)** kèm trạng thái rõ: “hết ngân sách, điểm 0,81 < ngưỡng 0,85”",
+        "Tự động tăng ngân sách gấp đôi và chạy tiếp",
+        "Trả kết quả và ghi là “đạt”"
+      ],
+      "answer": [1],
+      "explain": "Gateway: **hết ngân sách → trả best-so-far kèm trạng thái**. Không giấu việc chưa đạt (không “nâng cấp” kết quả độ tin cậy thấp), cũng không vứt bỏ công sức đã làm."
+    },
+    {
+      "id": "cp6-q5",
+      "tier": "must",
+      "type": "single",
+      "q": "Vòng evaluator-optimizer cho điểm: vòng 1 = 0,62, vòng 2 = 0,81, vòng 3 = 0,83. Ngưỡng 0,85, tối đa 3 vòng. Kết thúc thế nào?",
+      "options": [
+        "Chạy tiếp vòng 4, 5… cho đến khi đạt 0,85",
+        "Dừng sau vòng 3, trả bản **tốt nhất** (0,83) kèm nhãn “chưa đạt ngưỡng”",
+        "Trả bản vòng 1 vì là bản gốc",
+        "Hạ ngưỡng xuống 0,8 để báo đạt"
+      ],
+      "answer": [1],
+      "explain": "Evaluator-optimizer phải **có giới hạn vòng** (ví dụ 3) và **dừng khi không cải thiện**, đồng thời **giữ best-so-far**. Hạ ngưỡng sau khi chạy là gian lận eval."
+    },
+    {
+      "id": "cp6-q6",
+      "tier": "must",
+      "type": "single",
+      "q": "Bước tổng hợp viết: “Hệ thống đã được kiểm tra bảo mật đầy đủ”, nhưng worker security bị timeout và không trả kết quả. Vấn đề là gì?",
+      "options": [
+        "Không vấn đề, câu tổng hợp nghe hợp lý",
+        "Tổng hợp đã **bịa khẳng định không có trong output của worker**; phải ghi rõ “phần bảo mật chưa có kết quả (worker timeout)”",
+        "Chỉ cần thêm chữ “có thể” vào câu",
+        "Nên xoá phần bảo mật khỏi báo cáo cho gọn"
+      ],
+      "answer": [1],
+      "explain": "Hallucination guard của Orchestrator: tổng hợp **chỉ dùng khẳng định có trong output của worker**, truy được nguồn. Phần thiếu phải được **gắn nhãn rõ**, không được viết thành kết luận."
+    },
+    {
+      "id": "cp6-q7",
+      "tier": "should",
+      "type": "single",
+      "q": "Worker `security-scan` lỗi 3 lần liên tiếp. Circuit breaker chuyển sang **open**. Điều gì xảy ra tiếp theo?",
+      "options": [
+        "Tiếp tục gọi worker như bình thường",
+        "Ngừng gọi worker đó, dùng fallback ngay; sau thời gian nghỉ chuyển **half-open** cho 1 lời gọi thử",
+        "Tắt toàn bộ hệ thống",
+        "Retry 10 lần liên tục"
+      ],
+      "answer": [1],
+      "explain": "Circuit breaker: **closed** (gọi bình thường) → lỗi vượt ngưỡng → **open** (ngừng gọi, fallback ngay, không phí thời gian chờ timeout) → hết thời gian nghỉ → **half-open** (thử 1 lần) → thành công thì closed, thất bại thì open lại."
+    },
+    {
+      "id": "cp6-q8",
+      "tier": "should",
+      "type": "single",
+      "q": "Vì sao nên có **evaluator độc lập** thay vì để generator tự chấm bài của mình?",
+      "options": [
+        "Vì evaluator độc lập luôn rẻ hơn",
+        "Tự chấm thường dễ dãi và mù cùng điểm yếu; evaluator khác prompt/ngữ cảnh/model phát hiện lỗi tốt hơn, và phần kiểm được bằng code thì chấm bằng code",
+        "Vì generator không đọc được rubric",
+        "Không cần evaluator nếu generator là model mạnh"
+      ],
+      "answer": [1],
+      "explain": "Evaluator độc lập (khác prompt, ngữ cảnh hoặc model) tránh “thiên vị bài của mình”. Kết hợp **chấm bằng code** cho tiêu chí tất định (đủ AC, đúng schema) để chấm chắc chắn hơn."
+    },
+    {
+      "id": "cp6-q9",
+      "tier": "should",
+      "type": "single",
+      "q": "Một lần chạy orchestrator gọi model 100 lần. Theo gateway, **retry budget** hợp lý cho cả lần chạy là bao nhiêu?",
+      "options": [
+        "Không giới hạn",
+        "Khoảng 10–20 lời gọi thêm (≤ 10–20%); vượt mức thì dừng có kiểm soát",
+        "100 lời gọi thêm",
+        "0, không bao giờ retry"
+      ],
+      "fixed": true,
+      "answer": [1],
+      "explain": "Gateway chuẩn: **retry budget ≤ 10–20% lời gọi thêm** cho mỗi lần chạy, mỗi đường gọi có **một chủ retry**. Retry vượt ngân sách thường là dấu hiệu sự cố hệ thống, nên dừng và báo thay vì đốt tiền."
+    },
+    {
+      "id": "cp6-q10",
+      "tier": "should",
+      "type": "single",
+      "q": "Worker “tạo ticket Jira” bị timeout sau khi đã gửi request. Retry thế nào cho đúng?",
+      "options": [
+        "Retry ngay vì timeout là lỗi tạm thời",
+        "Chỉ retry khi có **idempotency key**, hoặc kiểm tra trạng thái (ticket đã tạo chưa) trước khi retry; không chắc thì báo người",
+        "Không bao giờ tạo ticket bằng agent",
+        "Retry 3 lần để chắc chắn ticket được tạo"
+      ],
+      "answer": [1],
+      "explain": "Tạo ticket là **tác dụng phụ không idempotent**: timeout không có nghĩa là chưa tạo. Retry mù có thể tạo **trùng ticket**. Dùng idempotency key hoặc kiểm tra trạng thái trước."
+    },
+    {
+      "id": "cp6-q11",
+      "tier": "could",
+      "type": "single",
+      "q": "Bộ phân loại mức độ nghiêm trọng của bug thỉnh thoảng cho kết quả khác nhau với cùng input. Pattern nào giúp tăng độ ổn định?",
+      "options": [
+        "Voting: chạy 3–5 lần (có thể khác prompt), lấy đa số; trường hợp không có đa số thì gắn nhãn chuyển người",
+        "Evaluator-optimizer 10 vòng",
+        "Orchestrator-workers",
+        "Giảm số loại mức độ xuống 1"
+      ],
+      "answer": [0],
+      "explain": "**Voting** (một dạng parallelization) tăng độ tin cậy cho tác vụ phân loại/quyết định. Đổi lại, chi phí nhân lên, nên chỉ dùng cho quyết định quan trọng. Khi không có đa số thì gắn nhãn “không chắc chắn”."
+    }
+  ],
+  "interview": [
+    {
+      "id": "cp6-iv1",
+      "tier": "must",
+      "q": "Mock project của bạn dùng pattern nào? Vì sao không chọn pattern đơn giản hơn?",
+      "look": [
+        "Nêu đúng pattern và cách nó chạy trong project",
+        "Lập luận “vì sao không đơn giản hơn”, dựa trên số đo nếu có",
+        "Biết điều kiện nào thì đổi quyết định",
+        "Phân biệt workflow (đường biết trước) và orchestrator (kế hoạch động)"
+      ],
+      "evidence": "`pattern-choice.md`"
+    },
+    {
+      "id": "cp6-iv2",
+      "tier": "must",
+      "q": "Kể 5 pattern trong “Building Effective Agents”, mỗi pattern một ví dụ trong công việc của bạn.",
+      "look": [
+        "Prompt chaining, routing, parallelization (sectioning/voting), orchestrator-workers, evaluator-optimizer",
+        "Ví dụ đúng bản chất từng pattern",
+        "Biết “autonomous agent” là bậc cao nhất, chỉ dùng khi cần"
+      ]
+    },
+    {
+      "id": "cp6-iv3",
+      "tier": "must",
+      "q": "Ngân sách và chính sách retry của hệ thống bạn là gì? Hết ngân sách thì người dùng nhận được gì?",
+      "look": [
+        "Ngân sách chung: thời gian, bước, token/chi phí, fan-out",
+        "Retry theo loại lỗi (tạm thời / output sai / nghiệp vụ / vĩnh viễn / không idempotent)",
+        "Hết ngân sách: best-so-far + trạng thái"
+      ],
+      "evidence": "Bảng chính sách + log `--budget-steps`"
+    },
+    {
+      "id": "cp6-iv4",
+      "tier": "must",
+      "q": "Giải thích vòng evaluator-optimizer của bạn: rubric, ngưỡng, số vòng, điều kiện dừng.",
+      "look": [
+        "Rubric có trọng số, định nghĩa trước khi chạy",
+        "Tối đa 3 vòng, dừng khi không cải thiện, giữ best-so-far",
+        "Evaluator độc lập; tiêu chí tất định chấm bằng code"
+      ],
+      "evidence": "`rubric.json` + bảng điểm các vòng"
+    },
+    {
+      "id": "cp6-iv5",
+      "tier": "should",
+      "q": "Nếu một worker chết giữa chừng, hệ thống của bạn phản ứng thế nào? Bạn đã thử chưa?",
+      "look": [
+        "Failure injection đã chạy",
+        "Circuit breaker / fallback / kết quả một phần + trạng thái",
+        "Tổng hợp không bịa phần thiếu"
+      ],
+      "evidence": "Log `--inject timeout`"
+    },
+    {
+      "id": "cp6-iv6",
+      "tier": "could",
+      "q": "“Orchestrator là một hệ phân tán”: câu này có ý nghĩa gì khi bạn thiết kế?",
+      "look": [
+        "Lỗi cục bộ là bình thường, phải thiết kế cho nó",
+        "Back-pressure, giới hạn đồng thời, idempotency",
+        "Quan sát (trace, metric) trước, sự thông minh sau"
+      ]
+    }
+  ]
+}

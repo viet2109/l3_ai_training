@@ -1,0 +1,226 @@
+{
+  "module": "cp5",
+  "questions": [
+    {
+      "id": "cp5-q1",
+      "tier": "must",
+      "type": "single",
+      "q": "Sprint có 3 việc: (1) refactor module `auth`, (2) sửa bug trong chính module `auth`, (3) viết tài liệu API cho module `orders`. Phân công nào hợp lý?",
+      "options": [
+        "3 agent song song, mỗi agent một việc",
+        "Việc (1) và (2) làm **tuần tự** trong một phiên (cùng đụng `auth`); việc (3) chạy **song song** ở phiên khác trên worktree/branch riêng",
+        "1 agent làm cả 3 việc cùng lúc",
+        "3 agent cùng làm việc (1) để chọn kết quả tốt nhất, bỏ qua việc (2) và (3)"
+      ],
+      "answer": [1],
+      "explain": "Chỉ song song việc **độc lập**. (1) và (2) cùng sửa `auth`, chạy song song chắc chắn xung đột. (3) khác module, khác loại đầu ra nên tách được an toàn."
+    },
+    {
+      "id": "cp5-q2",
+      "tier": "must",
+      "type": "single",
+      "q": "Hai phiên agent song song cùng sửa repo. Cách cách ly **phù hợp nhất**?",
+      "options": [
+        "Cùng một thư mục, dặn mỗi agent “cẩn thận đừng sửa file của nhau”",
+        "Mỗi phiên một **git worktree + branch riêng**, merge theo nhịp đã thống nhất",
+        "Mỗi phiên một tài khoản AI khác nhau",
+        "Chạy xen kẽ: phiên này nghỉ thì phiên kia chạy"
+      ],
+      "answer": [1],
+      "explain": "Worktree + branch cho mỗi phiên **thư mục làm việc riêng** và **lịch sử riêng**: không ghi đè file của nhau, xung đột chỉ xuất hiện lúc merge, nơi có người kiểm soát."
+    },
+    {
+      "id": "cp5-q3",
+      "tier": "must",
+      "type": "multi",
+      "q": "Delegation brief cho worker **cần có** những gì? *(chọn tất cả đáp án đúng)*",
+      "options": [
+        "Mục tiêu; phạm vi **và ngoài phạm vi**",
+        "Input, tool được phép, định dạng đầu ra",
+        "Ngân sách (lượt/thời gian) và điều kiện dừng",
+        "Toàn bộ lịch sử chat của agent chính để worker hiểu ngữ cảnh"
+      ],
+      "answer": [0, 1, 2],
+      "explain": "Brief 7 phần: **mục tiêu, phạm vi & ngoài phạm vi, input, tool được phép, định dạng đầu ra, ngân sách, điều kiện dừng**. Đổ toàn bộ lịch sử chat là làm mất lợi ích của ngữ cảnh sạch và tốn token."
+    },
+    {
+      "id": "cp5-q4",
+      "tier": "must",
+      "type": "single",
+      "q": "Worker review bảo mật **trả về** cho agent chính thế nào là tốt nhất?",
+      "options": [
+        "Toàn bộ transcript làm việc (3.000 dòng) để agent chính tự đọc",
+        "Kết quả **cô đọng** theo định dạng đã thống nhất, mỗi phát hiện kèm **bằng chứng** (đường dẫn:dòng, trích dẫn)",
+        "Một câu “Đã review xong, không có vấn đề”",
+        "Chỉ trả về số lượng lỗi tìm thấy"
+      ],
+      "answer": [1],
+      "explain": "Worker trả **kết quả cô đọng + bằng chứng**. Integrator có quyền **từ chối khẳng định không có bằng chứng**. Trả toàn bộ transcript làm đầy ngữ cảnh chính, còn một câu “không có vấn đề” thì không kiểm chứng được."
+    },
+    {
+      "id": "cp5-q5",
+      "tier": "must",
+      "type": "single",
+      "q": "Ba worker đã xong. **Ai** chịu trách nhiệm hợp nhất và bước bắt buộc sau khi gộp là gì?",
+      "options": [
+        "Worker nào xong cuối cùng sẽ tự merge; không cần thêm bước nào",
+        "Một **integration owner** được chỉ định; sau khi gộp phải chạy **test chung**",
+        "Mỗi worker tự merge phần của mình vào main",
+        "Để model tự quyết định merge"
+      ],
+      "answer": [1],
+      "explain": "Roadmap M03: **một integration owner**. Xung đột semantic (cùng build được nhưng hành vi sai) chỉ lộ ra khi chạy **test chung** trên kết quả đã gộp."
+    },
+    {
+      "id": "cp5-q6",
+      "tier": "must",
+      "type": "single",
+      "q": "Worker A nhận việc rồi **giao tiếp** cho worker C, C lại giao ngược cho agent chính… Thiết kế đúng là gì?",
+      "options": [
+        "Cho phép thoải mái để hệ thống linh hoạt",
+        "Giới hạn **độ sâu giao việc** (1–2 tầng) và **fan-out** bằng code; worker không được giao ngược lại cho parent",
+        "Chỉ cần dặn trong prompt “đừng giao việc lung tung”",
+        "Tăng ngân sách token để các agent có thể hoàn thành"
+      ],
+      "answer": [1],
+      "explain": "Gateway Multi-agent: **fan-out cap và depth cap (1–2) enforce bằng code**; worker không giao ngược cho parent; mỗi worker có giới hạn lượt và thời gian. Thiếu những giới hạn này dễ thành vòng lặp giao việc."
+    },
+    {
+      "id": "cp5-q7",
+      "tier": "should",
+      "type": "single",
+      "q": "Hai branch đều build pass. Nhưng branch A lưu ngày dạng `dd/MM/yyyy`, branch B lại parse ngày theo `MM/dd/yyyy`. Đây là loại xung đột gì?",
+      "options": [
+        "Textual conflict",
+        "Semantic conflict: hợp nhất được về mặt văn bản nhưng **hành vi** xung đột; phát hiện bằng test tích hợp",
+        "Factual disagreement",
+        "Không phải xung đột"
+      ],
+      "answer": [1],
+      "explain": "**Semantic conflict** nguy hiểm nhất vì git không báo gì và build vẫn pass. Chỉ **test tích hợp/hành vi** sau khi gộp mới bắt được. Vì vậy bước “chạy test chung” là bắt buộc."
+    },
+    {
+      "id": "cp5-q8",
+      "tier": "should",
+      "type": "single",
+      "q": "Worker A khẳng định “link reset hết hạn sau 24h”, worker B nói “story không nêu thời hạn”. A không trích được nguồn. Integrator nên làm gì?",
+      "options": [
+        "Lấy trung bình: ghi “khoảng 12–24h”",
+        "Chọn A vì cụ thể hơn",
+        "Loại khẳng định của A (không có bằng chứng), đưa câu hỏi vào open_questions, ghi decision log, hỏi người có thẩm quyền (PO)",
+        "Bỏ qua cả hai"
+      ],
+      "answer": [2],
+      "explain": "Đây là **factual disagreement**. Giải quyết bằng **chất lượng bằng chứng**; không đủ thì **người có tên** quyết định. Mâu thuẫn phải được **nêu ra**, không được “hoà” mất, và khẳng định không có bằng chứng bị loại."
+    },
+    {
+      "id": "cp5-q9",
+      "tier": "should",
+      "type": "single",
+      "q": "Worker “gửi thông báo cho khách hàng” bị timeout. Retry thế nào cho đúng?",
+      "options": [
+        "Retry ngay lập tức 5 lần",
+        "Retry **tối đa 1 lần** với brief đã chỉnh, dùng **idempotency key** để không gửi trùng; vẫn lỗi thì giao lại hoặc báo người",
+        "Không bao giờ retry",
+        "Chuyển việc đó sang tất cả worker khác cùng làm"
+      ],
+      "answer": [1],
+      "explain": "Gateway: worker lỗi → retry **tối đa 1 lần với brief tinh chỉnh** → giao lại/escalate. Retry **không được nhân đôi tác dụng phụ**: dùng idempotency key hoặc branch riêng. Timeout có thể đã gửi xong rồi."
+    },
+    {
+      "id": "cp5-q10",
+      "tier": "should",
+      "type": "single",
+      "q": "Chạy 3 worker song song tốn 2,3× token, thời gian chờ giảm từ 52 xuống 21 phút, nhưng số lỗi phát hiện **không đổi** và integrator mất 25 phút review. Kết luận hợp lý?",
+      "options": [
+        "Luôn dùng multi-agent vì nhanh hơn",
+        "Lợi ích chất lượng chưa tương xứng: cân nhắc quay về một agent hoặc chỉ song song phần thật sự cần; quyết định dựa trên số đo",
+        "Tăng lên 6 worker để nhanh hơn nữa",
+        "Bỏ bước review của integrator cho nhanh"
+      ],
+      "answer": [1],
+      "explain": "Gateway: **chất lượng tăng so với baseline một agent phải xứng đáng với token và chi phí review đo được**. Nhanh hơn nhưng tổng công sức không giảm và chất lượng không tăng thì chưa đáng."
+    },
+    {
+      "id": "cp5-q11",
+      "tier": "could",
+      "type": "single",
+      "q": "Khác biệt chính giữa **subagent song song trong một phiên** và **nhiều phiên song song do người điều phối** là gì?",
+      "options": [
+        "Không khác gì nhau",
+        "Subagent: agent chính tự giao và nhận tóm tắt (nhanh, ít thao tác tay, thường hợp việc đọc/nghiên cứu); nhiều phiên: người điều phối, mỗi phiên có branch riêng (hợp việc sửa code dài, cần kiểm soát merge)",
+        "Subagent luôn rẻ hơn",
+        "Nhiều phiên không cần integration owner"
+      ],
+      "answer": [1],
+      "explain": "Cả hai đều là đa agent, nhưng **ai điều phối** và **cách cách ly** khác nhau. Subagent hợp việc đọc/nghiên cứu cách ly ngữ cảnh; nhiều phiên trên worktree hợp việc sửa code lớn, độc lập, cần merge có kiểm soát."
+    }
+  ],
+  "interview": [
+    {
+      "id": "cp5-iv1",
+      "tier": "must",
+      "q": "Trong mock project, phần nào bạn chạy song song (hoặc vì sao không)? Bạn cách ly các phiên thế nào?",
+      "look": [
+        "Tiêu chí độc lập: không chung file, không phụ thuộc kết quả",
+        "Worktree/branch riêng, ngữ cảnh riêng",
+        "Nhịp merge và Definition of Done chung",
+        "Dám kết luận “không cần song song” nếu việc không độc lập"
+      ],
+      "evidence": "`git log --graph` + 2 brief"
+    },
+    {
+      "id": "cp5-iv2",
+      "tier": "must",
+      "q": "Đọc một delegation brief bạn đã viết và giải thích từng phần. Phần nào hay bị thiếu nhất và hậu quả là gì?",
+      "look": [
+        "Đủ 7 phần",
+        "“Ngoài phạm vi” và “điều kiện dừng” là hai phần quan trọng hay bị bỏ",
+        "Định dạng đầu ra có bằng chứng"
+      ],
+      "evidence": "Thư mục `briefs/`"
+    },
+    {
+      "id": "cp5-iv3",
+      "tier": "must",
+      "q": "Khi kết quả của các worker mâu thuẫn, bạn xử lý thế nào? Ai là người quyết định?",
+      "look": [
+        "Một integration owner",
+        "Phân biệt textual / semantic / factual",
+        "Giải bằng test, chất lượng bằng chứng, người có tên quyết định",
+        "Ghi decision log; không “hoà” mâu thuẫn"
+      ],
+      "evidence": "`decision-log.md`"
+    },
+    {
+      "id": "cp5-iv4",
+      "tier": "must",
+      "q": "Hệ thống của bạn ngăn các agent giao việc vòng tròn hoặc bùng nổ số lượng thế nào?",
+      "look": [
+        "Fan-out cap, depth cap (1–2) bằng code",
+        "Worker không giao ngược cho parent",
+        "Giới hạn lượt/thời gian mỗi worker"
+      ]
+    },
+    {
+      "id": "cp5-iv5",
+      "tier": "should",
+      "q": "Multi-agent có thật sự đáng trong project của bạn không? Bạn đo bằng gì?",
+      "look": [
+        "So sánh với baseline một agent",
+        "Token, thời gian chờ, thời gian review, chất lượng (số lỗi tìm được, test pass)",
+        "Kết luận dựa trên số đo"
+      ]
+    },
+    {
+      "id": "cp5-iv6",
+      "tier": "should",
+      "q": "Một worker có tác dụng phụ (ghi DB, gửi mail) bị lỗi giữa chừng. Bạn retry thế nào cho an toàn?",
+      "look": [
+        "Retry tối đa 1 lần với brief chỉnh lại",
+        "Idempotency key / branch riêng để không nhân đôi tác dụng phụ",
+        "Hết lượt thì giao lại hoặc báo người"
+      ]
+    }
+  ]
+}

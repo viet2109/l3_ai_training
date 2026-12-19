@@ -1,0 +1,356 @@
+{
+  "title": "L3+ Companion",
+  "tagline": "Học · Thực hành · Tự kiểm tra — từ L2c lên L3a (AI Specialist) trong 4 tuần",
+  "repoEditBase": "",
+  "program": {
+    "name": "L3+ AI Training Program · Batch 1",
+    "format": "1 mentor : 2 mentee · tự học có hướng dẫn · máy cá nhân + AI license cá nhân",
+    "kickoff": "2026-12-18",
+    "demoFrom": "2027-01-14",
+    "demoLabel": "14–16/01/2027"
+  },
+  "links": {
+    "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-overview"
+  },
+  "nav": [
+    {
+      "section": "Bắt đầu",
+      "items": [
+        {
+          "route": "/",
+          "title": "Trang chủ",
+          "icon": "🏠"
+        },
+        {
+          "route": "/p/plan",
+          "title": "Lộ trình 4 tuần",
+          "icon": "🗓️"
+        },
+        {
+          "route": "/p/setup",
+          "title": "Tuần 0 · Chuẩn bị",
+          "icon": "🧰"
+        },
+        {
+          "route": "/p/how",
+          "title": "Cách học & đánh giá",
+          "icon": "🧭"
+        }
+      ]
+    },
+    {
+      "section": "01 · Prompt & Skill",
+      "modules": [
+        "cp1",
+        "cp2"
+      ]
+    },
+    {
+      "section": "02 · Tool Calling & MCP",
+      "modules": [
+        "cp3"
+      ]
+    },
+    {
+      "section": "03 · Agent · Multi-agent · Orchestrator",
+      "modules": [
+        "cp4",
+        "cp5",
+        "cp6"
+      ]
+    },
+    {
+      "section": "04 · Workflow · Harness · RAG",
+      "modules": [
+        "cp7",
+        "cp8",
+        "cp9"
+      ]
+    },
+    {
+      "section": "Dự án & ôn tập",
+      "items": [
+        {
+          "route": "/p/project",
+          "title": "Mock Project",
+          "icon": "🚀"
+        },
+        {
+          "route": "/p/gateway",
+          "title": "6 lưới an toàn",
+          "icon": "🛡️"
+        },
+        {
+          "route": "/review",
+          "title": "Ôn tập trắc nghiệm",
+          "icon": "🧠"
+        },
+        {
+          "route": "/interview",
+          "title": "Luyện phỏng vấn",
+          "icon": "🎤"
+        },
+        {
+          "route": "/progress",
+          "title": "Tiến độ của tôi",
+          "icon": "📈"
+        }
+      ]
+    },
+    {
+      "section": "Mentor & tra cứu",
+      "items": [
+        {
+          "route": "/p/mentor",
+          "title": "Mentor Kit",
+          "icon": "🧑‍🏫"
+        },
+        {
+          "route": "/p/glossary",
+          "title": "Thuật ngữ",
+          "icon": "📖"
+        },
+        {
+          "route": "/p/resources",
+          "title": "Tài liệu & công cụ",
+          "icon": "🔗"
+        }
+      ]
+    }
+  ],
+  "searchPages": [
+    {
+      "id": "home",
+      "title": "Trang chủ"
+    },
+    {
+      "id": "plan",
+      "title": "Lộ trình 4 tuần"
+    },
+    {
+      "id": "setup",
+      "title": "Tuần 0 · Chuẩn bị"
+    },
+    {
+      "id": "how",
+      "title": "Cách học & đánh giá"
+    },
+    {
+      "id": "project",
+      "title": "Mock Project"
+    },
+    {
+      "id": "gateway",
+      "title": "6 lưới an toàn"
+    },
+    {
+      "id": "mentor",
+      "title": "Mentor Kit"
+    },
+    {
+      "id": "glossary",
+      "title": "Thuật ngữ"
+    },
+    {
+      "id": "resources",
+      "title": "Tài liệu & công cụ"
+    }
+  ],
+  "modules": [
+    {
+      "id": "cp1",
+      "num": 1,
+      "icon": "✍️",
+      "title": "Prompting",
+      "subtitle": "Chỉ dẫn rõ ràng, có hợp đồng đầu ra, kiểm chứng được và chống injection",
+      "category": "Building block",
+      "ids": "P01–P03",
+      "week": "1",
+      "hours": "2",
+      "file": "content/modules/cp1-prompting.md",
+      "quiz": "content/quizzes/cp1.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m1"
+    },
+    {
+      "id": "cp2",
+      "num": 2,
+      "icon": "🧩",
+      "title": "Skill",
+      "subtitle": "Đóng gói quy trình chuyên môn thành năng lực tái sử dụng (SKILL.md)",
+      "category": "Building block",
+      "ids": "S01–S07",
+      "week": "1",
+      "hours": "2,5",
+      "file": "content/modules/cp2-skill.md",
+      "quiz": "content/quizzes/cp2.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m2"
+    },
+    {
+      "id": "cp3",
+      "num": 3,
+      "icon": "🔌",
+      "title": "Tool Calling & MCP",
+      "subtitle": "Cho model “tay chân” an toàn: schema, MCP, phân quyền",
+      "category": "Building block",
+      "ids": "T01–T03",
+      "week": "1–2",
+      "hours": "3",
+      "file": "content/modules/cp3-tool-mcp.md",
+      "quiz": "content/quizzes/cp3.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m3"
+    },
+    {
+      "id": "cp4",
+      "num": 4,
+      "icon": "🤖",
+      "title": "Agent",
+      "subtitle": "Vòng lặp tự chủ có giới hạn: stop reason, state, guardrail, subagent, trace",
+      "category": "Runtime pattern",
+      "ids": "A01–A08",
+      "week": "2",
+      "hours": "3,5",
+      "file": "content/modules/cp4-agent.md",
+      "quiz": "content/quizzes/cp4.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m4"
+    },
+    {
+      "id": "cp5",
+      "num": 5,
+      "icon": "👥",
+      "title": "Multi-agent",
+      "subtitle": "Nhiều agent chạy song song, cách ly, có hợp đồng giao việc và hợp nhất kết quả",
+      "category": "Runtime pattern",
+      "ids": "M01–M03",
+      "week": "3",
+      "hours": "2",
+      "file": "content/modules/cp5-multi-agent.md",
+      "quiz": "content/quizzes/cp5.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m5"
+    },
+    {
+      "id": "cp6",
+      "num": 6,
+      "icon": "🎼",
+      "title": "Orchestrator",
+      "subtitle": "Điều phối: chọn pattern, ngân sách & retry, evaluator và tổng hợp",
+      "category": "Runtime pattern",
+      "ids": "O01–O03",
+      "week": "3",
+      "hours": "2,5",
+      "file": "content/modules/cp6-orchestrator.md",
+      "quiz": "content/quizzes/cp6.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m6"
+    },
+    {
+      "id": "cp7",
+      "num": 7,
+      "icon": "🔀",
+      "title": "Workflow",
+      "subtitle": "Luồng định sẵn có cổng kiểm tra — đưa giải pháp GenAI vào dùng thật",
+      "category": "Runtime pattern",
+      "ids": "W01–W04",
+      "week": "3",
+      "hours": "2",
+      "file": "content/modules/cp7-workflow.md",
+      "quiz": "content/quizzes/cp7.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m7"
+    },
+    {
+      "id": "cp8",
+      "num": 8,
+      "icon": "🧰",
+      "title": "Harness",
+      "subtitle": "Lớp runtime bao quanh model: vòng lặp, tool, quyền, giới hạn, nhật ký",
+      "category": "Infrastructure",
+      "ids": "H01–H02",
+      "week": "4",
+      "hours": "1",
+      "file": "content/modules/cp8-harness.md",
+      "quiz": "content/quizzes/cp8.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m8"
+    },
+    {
+      "id": "cp9",
+      "num": 9,
+      "icon": "📚",
+      "title": "RAG",
+      "subtitle": "Truy xuất bằng chứng, trả lời có trích dẫn, biết nói “không tìm thấy”",
+      "category": "Building block",
+      "ids": "R01–R02",
+      "week": "4",
+      "hours": "1,5",
+      "file": "content/modules/cp9-rag.md",
+      "quiz": "content/quizzes/cp9.json",
+      "roadmap": "https://roadmap-knowledge-flow.vercel.app/#roadmap-m9"
+    }
+  ],
+  "weeks": [
+    {
+      "n": 0,
+      "title": "Tuần 0 · Khởi động",
+      "from": "2026-12-19",
+      "to": "2026-12-20",
+      "hours": "1,5–2h",
+      "modules": [],
+      "focus": "Kích hoạt AI license, cài môi trường, làm **quiz đầu vào** CP1–CP4 (không cần học trước) để biết điểm xuất phát, nghĩ 2–3 ý tưởng mock project.",
+      "mentor": "Kick-off 1:2 (45'): làm quen, chốt lịch cố định hằng tuần, kênh hỏi đáp, cách nộp evidence."
+    },
+    {
+      "n": 1,
+      "title": "Tuần 1 · Nền tảng",
+      "from": "2026-12-21",
+      "to": "2026-12-27",
+      "hours": "~5,5h",
+      "modules": [
+        "cp1",
+        "cp2",
+        "cp3"
+      ],
+      "focus": "Chuẩn hoá **Prompting** và **Skill** (2–3 buổi), chốt **đề bài mock project** (hạn Thứ Sáu 25/12), bắt đầu đọc **Tool Calling & MCP**.",
+      "note": "24–25/12 Giáng sinh: tuần này nhẹ, ưu tiên xong CP1–CP2.",
+      "mentor": "Checkpoint #1 (Chủ nhật 27/12 hoặc Thứ Hai 28/12 · 45'): verify CP1, CP2 + duyệt project brief."
+    },
+    {
+      "n": 2,
+      "title": "Tuần 2 · Kết nối & Agent",
+      "from": "2026-12-28",
+      "to": "2027-01-03",
+      "hours": "~5,5h",
+      "modules": [
+        "cp3",
+        "cp4"
+      ],
+      "focus": "Tự viết **tool/MCP server** cho mock project, hiểu **agent loop** có giới hạn, chạy được happy path end-to-end.",
+      "note": "Thứ Sáu 01/01 nghỉ Tết Dương lịch, cuối tuần dài: đi chơi thì dời phần C của lab CP4 sang Thứ Hai–Thứ Ba tuần 3 (đã có buffer).",
+      "mentor": "Checkpoint #2 (Chủ nhật 03/01 hoặc Thứ Hai 04/01 · 45'): verify CP3, CP4."
+    },
+    {
+      "n": 3,
+      "title": "Tuần 3 · Trọng tâm L3+",
+      "from": "2027-01-04",
+      "to": "2027-01-10",
+      "hours": "~6,5h",
+      "modules": [
+        "cp5",
+        "cp6",
+        "cp7"
+      ],
+      "focus": "**Multi-agent → Orchestrator → Workflow**: tích hợp vào mock project. Đây là phần mentor đánh giá kỹ nhất (mốc tối thiểu CP6–CP7).",
+      "mentor": "Checkpoint #3 (Chủ nhật 10/01 hoặc Thứ Hai 11/01 · 60'): verify CP5, CP6, CP7."
+    },
+    {
+      "n": 4,
+      "title": "Tuần 4 · Hoàn thiện & Demo",
+      "from": "2027-01-11",
+      "to": "2027-01-17",
+      "hours": "~5,5h",
+      "modules": [
+        "cp8",
+        "cp9"
+      ],
+      "focus": "**Harness** & **RAG** ở mức hiểu + áp dụng nhẹ, hoàn thiện project (README, sơ đồ, 6 lưới an toàn), luyện demo.",
+      "note": "Chủ nhật 17/01 là ngày dự phòng cuối cùng.",
+      "mentor": "Mock interview (Thứ Hai–Thứ Ba 11–12/01 · 30') → **Final Demo & Interview 1-1** (Thứ Năm–Thứ Bảy 14–16/01 · 45'/người)."
+    }
+  ]
+}

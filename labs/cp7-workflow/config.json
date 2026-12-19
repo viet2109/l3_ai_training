@@ -1,0 +1,13 @@
+{
+  "_readme": "Cấu hình workflow. Model ID được PIN (không dùng 'latest'); đổi model hoặc prompt phải qua review + chạy lại eval. Giá chỉ để ƯỚC LƯỢNG chi phí từ token mô phỏng: kiểm tra trang giá chính thức trước khi dùng cho dự án.",
+  "owner": "<tên bạn>",
+  "ai_enabled": true,
+  "model": "claude-opus-5-5",
+  "prompt_version": "v3",
+  "max_retries": 3,
+  "max_repairs": 1,
+  "step_timeout_s": 20,
+  "run_timeout_s": 300,
+  "confidence": { "high": 0.8, "low": 0.5 },
+  "price_usd_per_mtok": { "input": 4, "output": 20 }
+}

@@ -1,0 +1,249 @@
+{
+  "module": "cp4",
+  "questions": [
+    {
+      "id": "cp4-q1",
+      "tier": "must",
+      "type": "single",
+      "q": "Agent trả về `stop_reason: \"end_turn\"` kèm câu: “Tôi đã viết xong 12 test case, tất cả hợp lệ.” Harness nên làm gì?",
+      "options": [
+        "Báo thành công cho người dùng ngay",
+        "Chạy **completion gate** (ví dụ validator/test trên file đầu ra); chỉ báo xong khi có bằng chứng, nếu chưa đạt thì phản hồi lại trong giới hạn",
+        "Hỏi lại model “bạn có chắc không?”",
+        "Tăng MAX_TURNS để model làm kỹ hơn"
+      ],
+      "answer": [1],
+      "explain": "`end_turn` nghĩa là model **cho rằng** đã xong, chưa phải đã xong. **Completion gate** kiểm chứng bằng test/tool evidence. Hỏi lại model không phải là kiểm chứng: model có thể khẳng định lại điều sai."
+    },
+    {
+      "id": "cp4-q2",
+      "tier": "must",
+      "type": "single",
+      "q": "Response có `stop_reason: \"max_tokens\"` và JSON test case bị cắt giữa chừng. Xử lý nào **đúng**?",
+      "options": [
+        "Parse phần JSON có được và lưu lại",
+        "Coi là **chưa hoàn thành**: không parse dở dang; tiếp tục hoặc tăng giới hạn, ghi trạng thái rõ ràng",
+        "Coi là thành công vì model đã viết được phần lớn",
+        "Retry y nguyên request 5 lần"
+      ],
+      "answer": [1],
+      "explain": "`max_tokens` = output **bị cắt**. Không bao giờ coi là thành công hay parse JSON dở. Hoặc tiếp tục sinh, hoặc tăng `max_tokens`/chia nhỏ việc; trạng thái kết thúc phải nói rõ là `truncated`."
+    },
+    {
+      "id": "cp4-q3",
+      "tier": "must",
+      "type": "single",
+      "q": "Trace cho thấy agent gọi `get_story({\"story_id\":\"US-102\"})` **4 lần liên tiếp** với cùng tham số. Guard nào lẽ ra phải dừng nó, và khi dừng nên trả gì?",
+      "options": [
+        "Không cần guard, model sẽ tự nhận ra",
+        "Bộ phát hiện **lặp không tiến triển** (cùng tool + cùng tham số ≥ 3): dừng và trả **kết quả dở + trạng thái** (ví dụ `no_progress`)",
+        "Tăng MAX_TURNS lên 100",
+        "Xoá lịch sử hội thoại và chạy lại từ đầu"
+      ],
+      "answer": [1],
+      "explain": "Gateway Agent yêu cầu **giới hạn cứng trong code**: max turns, timeout, ngân sách, phát hiện lặp (cùng tool + cùng tham số ≥ 3) và dao động (A→B→A). Khi dừng phải trả **kết quả dở kèm trạng thái rõ**, không im lặng thất bại."
+    },
+    {
+      "id": "cp4-q4",
+      "tier": "must",
+      "type": "single",
+      "q": "Model trả `stop_reason: \"refusal\"` khi xử lý một ticket. Harness nên làm gì?",
+      "options": [
+        "Tự động diễn đạt lại yêu cầu cho “mềm” hơn rồi gửi lại đến khi được",
+        "Dừng, ghi log, chuyển cho người xử lý (escalate)",
+        "Bỏ qua ticket và báo thành công",
+        "Chuyển sang model khác và giấu việc từ chối"
+      ],
+      "answer": [1],
+      "explain": "Theo roadmap: `refusal` → **dừng, ghi log, chuyển người**; **không tự diễn đạt lại để lách**. Lưu ý: một số nền tảng có cơ chế fallback chính thức do nhà cung cấp hỗ trợ; đó là cấu hình minh bạch, khác với việc tự lách."
+    },
+    {
+      "id": "cp4-q5",
+      "tier": "must",
+      "type": "single",
+      "q": "Agent refactor 30 file, mất nhiều phiên. Cách nào giúp **phiên mới tiếp tục được** mà không đọc lại toàn bộ codebase?",
+      "options": [
+        "Tin rằng model sẽ nhớ nội dung các phiên trước",
+        "Ghi `progress.md` (mục tiêu, đã xong, tiếp theo, quyết định) + git commit sau mỗi bước làm checkpoint",
+        "Dán lại toàn bộ lịch sử chat vào phiên mới",
+        "Mỗi phiên làm lại từ đầu cho chắc"
+      ],
+      "answer": [1],
+      "explain": "Trạng thái phải nằm **ngoài ngữ cảnh**: file ghi chú có cấu trúc + git commit. Phiên mới đọc `progress.md` là biết đang ở bước nào. Dán toàn bộ lịch sử thì tốn ngân sách ngữ cảnh và loãng sự chú ý."
+    },
+    {
+      "id": "cp4-q6",
+      "tier": "must",
+      "type": "multi",
+      "q": "Hành động nào của agent **cần người duyệt** (human-in-the-loop)? *(chọn tất cả đáp án đúng)*",
+      "options": [
+        "Merge pull request vào nhánh chính",
+        "Gửi email cho khách hàng",
+        "Đọc file trong repo",
+        "Xoá dữ liệu trên môi trường dùng chung"
+      ],
+      "answer": [0, 1, 3],
+      "explain": "Hành động **không đảo ngược** hoặc **có tác động ra bên ngoài** (merge, gửi đi, xoá, deploy, tiêu tiền) cần người duyệt. Đọc file là thao tác chỉ đọc, thường cho phép tự động."
+    },
+    {
+      "id": "cp4-q7",
+      "tier": "should",
+      "type": "single",
+      "q": "Agent A thành công 70% mỗi lần chạy. **pass^3** (thành công cả 3/3 lần) xấp xỉ bao nhiêu?",
+      "options": ["97%", "70%", "34%", "21%"],
+      "fixed": true,
+      "answer": [2],
+      "explain": "pass^3 = 0,7³ ≈ **34%**; còn pass@3 = 1 − 0,3³ ≈ 97%. Với agent chạy tự động cho người dùng, **pass^k** mới phản ánh độ tin cậy, vì người dùng gặp **mọi** lần chạy, không chỉ lần tốt nhất."
+    },
+    {
+      "id": "cp4-q8",
+      "tier": "should",
+      "type": "single",
+      "q": "Agent cần phân tích **200 MB log** để tìm nguyên nhân lỗi, trong khi vẫn đang làm việc chính. Cách tốt nhất?",
+      "options": [
+        "Đọc toàn bộ log vào ngữ cảnh chính",
+        "Giao cho một **subagent** có tool đọc/tìm kiếm, ngữ cảnh riêng, trả về bản tóm tắt nguyên nhân ~30 dòng",
+        "Bỏ qua log",
+        "Tăng context window lên tối đa"
+      ],
+      "answer": [1],
+      "explain": "Subagent làm việc **nặng ngữ cảnh** trong ngữ cảnh riêng và chỉ trả **tóm tắt**, nên ngữ cảnh chính luôn sạch. Cần mô tả hẹp, tool tối thiểu, định dạng đầu ra rõ, và agent chính **kiểm tra** kết quả."
+    },
+    {
+      "id": "cp4-q9",
+      "tier": "should",
+      "type": "single",
+      "q": "SDK đã retry 3 lần cho lỗi 529; tool tự retry 2 lần; task lại retry 3 lần. Vấn đề là gì?",
+      "options": [
+        "Không vấn đề gì, càng nhiều retry càng bền",
+        "**Retry chồng tầng**: một lỗi có thể nhân lên thành hàng chục lần gọi; phải tách tầng (API tối đa 3, tool tối đa 2 chỉ khi idempotent, task tối đa 1 đổi kế hoạch) và không chồng",
+        "Chỉ cần tăng timeout",
+        "Nên bỏ hết retry"
+      ],
+      "answer": [1],
+      "explain": "Gateway: **tách tầng retry, không chồng retry giữa các tầng**. 3 × 2 × 3 = 18 lần gọi cho một lỗi: tốn tiền, có thể gây tác dụng phụ lặp lại nếu thao tác không idempotent."
+    },
+    {
+      "id": "cp4-q10",
+      "tier": "should",
+      "type": "single",
+      "q": "Team muốn agent **không bao giờ** kết thúc khi test còn fail. Giải pháp tất định nhất?",
+      "options": [
+        "Thêm vào system prompt: “Luôn chạy test trước khi kết thúc”",
+        "**Stop hook** (hoặc completion gate trong harness) chạy test; fail thì chặn kết thúc và trả lý do cho agent, có giới hạn số lần",
+        "Hỏi người dùng sau mỗi lần agent kết thúc",
+        "Dùng model mạnh hơn"
+      ],
+      "answer": [1],
+      "explain": "Việc **bắt buộc luôn xảy ra** phải nằm trong **hook/harness**, không phải lời dặn. Stop hook chạy bất kể model quyết định gì. Vẫn cần giới hạn để không lặp vô hạn khi test không thể pass."
+    },
+    {
+      "id": "cp4-q11",
+      "tier": "should",
+      "type": "multi",
+      "q": "Những thứ nào nên có trong **trace** của mỗi lần chạy agent? *(chọn tất cả đáp án đúng)*",
+      "options": [
+        "Run ID, model ID, phiên bản prompt",
+        "Tên tool, tham số, kết quả (hoặc kích thước), thời gian chạy",
+        "Stop reason, số token, guard nào đã kích hoạt",
+        "API key để tiện debug"
+      ],
+      "answer": [0, 1, 2],
+      "explain": "Trace phải đủ để **tái hiện và phân loại lỗi**. **Không bao giờ** ghi secret/credential vào trace (gateway Tool/MCP: không credential nào xuất hiện trong trace)."
+    },
+    {
+      "id": "cp4-q12",
+      "tier": "could",
+      "type": "single",
+      "q": "Trace cho thấy agent luân phiên: `read_file(a)` → `edit_file(a)` → `read_file(a)` → `edit_file(a)`… với nội dung sửa qua lại giữa hai phiên bản. Guard “cùng tool + cùng tham số ≥ 3” **không** bắt được. Nên thêm gì?",
+      "options": [
+        "Bộ phát hiện **dao động** (A→B→A→B) hoặc “trạng thái không đổi sau N vòng”",
+        "Tăng REPEAT_LIMIT",
+        "Tắt tool edit_file",
+        "Không cần, MAX_TURNS sẽ xử lý"
+      ],
+      "answer": [0],
+      "explain": "Gateway liệt kê cả **oscillation detector** (A→B→A) và **no-progress** (trạng thái không đổi N vòng). MAX_TURNS chỉ là phanh cuối cùng; phát hiện sớm thì tiết kiệm chi phí và trả lý do rõ hơn."
+    }
+  ],
+  "interview": [
+    {
+      "id": "cp4-iv1",
+      "tier": "must",
+      "q": "Mô tả vòng lặp agent trong mock project của bạn: các giới hạn cứng là gì, và khi chạm giới hạn thì người dùng nhận được gì?",
+      "look": [
+        "Vòng lặp: gọi model → xử lý stop reason → tool → kết quả",
+        "Giới hạn trong code: max turns, phát hiện lặp, timeout/ngân sách",
+        "Dừng thì trả kết quả dở + trạng thái rõ, không im lặng",
+        "Chỉ được vị trí trong code/cấu hình"
+      ],
+      "followup": "Kịch bản `loop` trong lab bị bắt bởi guard nào? Dòng trace nào chứng minh?",
+      "evidence": "`failure-log.md` + trace"
+    },
+    {
+      "id": "cp4-iv2",
+      "tier": "must",
+      "q": "Với từng stop reason (tool_use, end_turn, max_tokens, refusal), hệ thống của bạn làm gì?",
+      "look": [
+        "tool_use: validate → quyền → thực thi → tool_result",
+        "end_turn: completion gate",
+        "max_tokens: không phải thành công",
+        "refusal: dừng, log, chuyển người; không tự lách"
+      ]
+    },
+    {
+      "id": "cp4-iv3",
+      "tier": "must",
+      "q": "Làm sao bạn biết agent **thật sự** xong việc chứ không “xong ảo”?",
+      "look": [
+        "Completion gate bằng test/validator/tool evidence",
+        "Mọi khẳng định có trích bằng chứng (đường dẫn, output lệnh)",
+        "“Không kiểm chứng được” là kết quả hợp lệ",
+        "Liên hệ kịch bản `lazy` trong lab"
+      ],
+      "evidence": "Trace kịch bản `lazy` hoặc Stop hook của project"
+    },
+    {
+      "id": "cp4-iv4",
+      "tier": "must",
+      "q": "Nếu phiên làm việc bị ngắt giữa chừng, agent của bạn tiếp tục thế nào? Bạn quản lý ngữ cảnh ra sao?",
+      "look": [
+        "progress file/TODO + git commit checkpoint",
+        "Ngữ cảnh là ngân sách hữu hạn: nạp đúng lúc, giữ path/ID",
+        "Compaction, nhắc lại mục tiêu; subagent cho việc nặng ngữ cảnh"
+      ],
+      "evidence": "`progress.md` của mock project"
+    },
+    {
+      "id": "cp4-iv5",
+      "tier": "should",
+      "q": "pass@k và pass^k khác nhau thế nào? Với mock project của bạn, chỉ số nào quan trọng hơn?",
+      "look": [
+        "pass@k: ít nhất 1 lần trong k; pass^k: cả k lần",
+        "Có người chọn kết quả → pass@k; chạy tự động cho người dùng → pass^k",
+        "Có grader: code, model hoặc người"
+      ]
+    },
+    {
+      "id": "cp4-iv6",
+      "tier": "should",
+      "q": "Kể 4 lớp lỗi agent (failure taxonomy) và guard tương ứng mà bạn đã gặp hoặc dựng.",
+      "look": [
+        "Lặp/không tiến triển; bịa tool/tham số; bịa sự thật; xong sớm; bị từ chối quyền; hết ngân sách; injection",
+        "Ghép đúng guard với từng lớp",
+        "Biến lỗi gặp phải thành ca eval regression"
+      ],
+      "evidence": "`failure-log.md`"
+    },
+    {
+      "id": "cp4-iv7",
+      "tier": "could",
+      "q": "Khi nào bạn tự viết vòng lặp agent, khi nào dùng framework có sẵn (Claude Agent SDK, tool runner của SDK)?",
+      "look": [
+        "Tự viết khi cần kiểm soát: log riêng, duyệt thủ công, guard tuỳ biến",
+        "Framework khi muốn có sẵn tool, context management, hook, subagent",
+        "Bắt đầu đơn giản, chỉ thêm khi đo được lợi ích"
+      ]
+    }
+  ]
+}

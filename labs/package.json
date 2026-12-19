@@ -1,0 +1,30 @@
+{
+  "name": "l3-companion-labs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab chạy local cho chương trình L3+ AI: chạy offline bằng FakeModel, Claude API là tuỳ chọn.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node check.mjs",
+    "cp1:validate": "node cp1-prompt/validate.mjs",
+    "cp3:server": "node cp3-mcp/server.mjs",
+    "cp3:test": "node cp3-mcp/test-client.mjs",
+    "cp4": "node cp4-agent/agent.mjs",
+    "cp4:all": "node cp4-agent/agent.mjs --all",
+    "cp5": "node cp5-multi-agent/run.mjs",
+    "cp6": "node cp6-orchestrator/orchestrator.mjs",
+    "cp7": "node cp7-workflow/workflow.mjs",
+    "cp8:test": "node cp8-harness/test-hooks.mjs",
+    "cp9": "node cp9-rag/rag.mjs",
+    "cp9:eval": "node cp9-rag/rag.mjs eval"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  }
+}

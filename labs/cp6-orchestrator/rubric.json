@@ -1,0 +1,12 @@
+{
+  "_readme": "Rubric định nghĩa TRƯỚC khi chạy. Cả 4 tiêu chí ở đây chấm bằng CODE (evaluator.mjs), generator không tự chấm. Đạt = điểm ≥ threshold VÀ qua gate cứng (validator). Thử đổi trọng số/ngưỡng rồi chạy lại để thấy quyết định thay đổi.",
+  "threshold": 0.85,
+  "max_rounds": 3,
+  "min_improvement": 0.03,
+  "criteria": [
+    { "id": "coverage", "weight": 0.4, "desc": "Mỗi AC có ≥1 case positive và ≥1 negative/biên" },
+    { "id": "concrete", "weight": 0.25, "desc": "Dữ liệu test cụ thể, kết quả mong đợi quan sát được" },
+    { "id": "traceable", "weight": 0.2, "desc": "Mỗi case trích ID của AC, và ID đó có thật trong story" },
+    { "id": "no_invent", "weight": 0.15, "desc": "Không bịa nghiệp vụ ngoài story (mỗi con số không có nguồn trừ 0,5)" }
+  ]
+}

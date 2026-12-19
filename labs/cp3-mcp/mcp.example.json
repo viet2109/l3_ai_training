@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "story-tracker": {
+      "command": "node",
+      "args": ["labs/cp3-mcp/server.mjs"],
+      "env": {
+        "STORY_TRACKER_MODE": "readwrite"
+      }
+    }
+  }
+}

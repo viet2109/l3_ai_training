@@ -1,0 +1,225 @@
+{
+  "module": "cp7",
+  "questions": [
+    {
+      "id": "cp7-q1",
+      "tier": "must",
+      "type": "single",
+      "q": "Quy trình sinh release note luôn gồm 4 bước cố định: lấy danh sách PR → phân loại → tóm tắt → định dạng. Nên xây theo kiểu nào?",
+      "options": [
+        "Agent tự do với 10 tool, để model tự quyết thứ tự",
+        "**Workflow** (prompt chaining) với gate check giữa các bước",
+        "Multi-agent: mỗi bước một agent song song",
+        "Một prompt duy nhất làm cả 4 việc, không kiểm tra"
+      ],
+      "answer": [1],
+      "explain": "Đường đi **đã biết** → workflow: rẻ hơn, nhanh hơn, dễ kiểm thử và vận hành hơn agent. Gate giữa các bước giúp **fail fast** khi output trung gian sai."
+    },
+    {
+      "id": "cp7-q2",
+      "tier": "must",
+      "type": "single",
+      "q": "Bước 1 (trích AC) trả về JSON thiếu trường `acceptance_criteria`. Workflow nên làm gì?",
+      "options": [
+        "Đi tiếp sang bước sinh test case, để bước cuối kiểm tra",
+        "**Fail fast tại gate**: retry bước đó trong giới hạn (re-prompt kèm lỗi), vẫn sai thì chuyển người/DLQ",
+        "Tự điền một danh sách AC rỗng rồi đi tiếp",
+        "Dừng toàn bộ hệ thống"
+      ],
+      "answer": [1],
+      "explain": "Mỗi bước **validate input và output**; sai thì xử lý **ngay tại bước đó** (retry có giới hạn → chuyển người/DLQ). Đi tiếp với dữ liệu sai chỉ tốn tiền và làm lỗi khó truy vết hơn."
+    },
+    {
+      "id": "cp7-q3",
+      "tier": "must",
+      "type": "single",
+      "q": "Bộ phân loại trả `{\"route\": \"api\", \"confidence\": 0.41}`. Ngưỡng của bạn: ≥ 0,8 đi nhánh chuyên biệt, < 0,5 chuyển người. Hành động đúng?",
+      "options": [
+        "Đi nhánh `api` vì đó là kết quả phân loại",
+        "Chuyển **human queue** (độ tin cậy dưới ngưỡng), không đoán",
+        "Chạy lại phân loại đến khi confidence ≥ 0,8",
+        "Chọn ngẫu nhiên một nhánh"
+      ],
+      "answer": [1],
+      "explain": "Routing phải có **ngưỡng tin cậy + nhánh dự phòng/chuyển người**. Gọi lại nhiều lần để “ép” ra confidence cao là tự lừa mình."
+    },
+    {
+      "id": "cp7-q4",
+      "tier": "must",
+      "type": "single",
+      "q": "Một story luôn làm bước “generate” lỗi 529 dù đã retry 3 lần với backoff. Xử lý đúng?",
+      "options": [
+        "Retry vô hạn cho đến khi thành công",
+        "Đưa item vào **dead-letter queue** kèm lý do, cả hàng đợi tiếp tục; xử lý lại thủ công sau",
+        "Xoá story đó khỏi hệ thống",
+        "Dừng toàn bộ workflow cho tất cả story"
+      ],
+      "answer": [1],
+      "explain": "Gateway Workflow: retry **theo từng bước** (lỗi tạm thời, tối đa 3, backoff + jitter); item vượt giới hạn → **dead-letter queue**. Không để một item lỗi làm kẹt cả hàng đợi; replay thì làm **thủ công, idempotent**."
+    },
+    {
+      "id": "cp7-q5",
+      "tier": "must",
+      "type": "single",
+      "q": "Sáng thứ Hai, phát hiện bước AI sinh test case sai hàng loạt sau một thay đổi. Cơ chế nào giúp **dừng ngay** mà nghiệp vụ vẫn chạy?",
+      "options": [
+        "Xoá repo",
+        "**Kill switch**: tắt bước AI, chuyển item sang xử lý thủ công, sau đó rollback prompt/config",
+        "Gửi email nhắc mọi người đừng dùng",
+        "Chờ model tự cải thiện"
+      ],
+      "answer": [1],
+      "explain": "Kill switch là yêu cầu của **production readiness**: tắt AI tức thì mà quy trình vẫn có đường thủ công. Sau đó **rollback** (prompt/config có version) và chạy lại eval trước khi bật lại."
+    },
+    {
+      "id": "cp7-q6",
+      "tier": "must",
+      "type": "single",
+      "q": "Cấu hình workflow dùng model `latest` (luôn tự trỏ sang bản mới nhất). Rủi ro chính?",
+      "options": [
+        "Không rủi ro, bản mới luôn tốt hơn",
+        "Hành vi có thể **đổi mà không ai biết**; prompt/eval được tối ưu cho model cũ. Cần **pin model ID**, đổi qua review + chạy lại eval",
+        "Chỉ rủi ro về giá",
+        "Model mới không hỗ trợ tiếng Việt"
+      ],
+      "answer": [1],
+      "explain": "**Model version pinning** là yêu cầu của W03/gateway. Đổi model là một thay đổi như đổi code: phải review và chạy lại eval suite."
+    },
+    {
+      "id": "cp7-q7",
+      "tier": "should",
+      "type": "single",
+      "q": "Workflow có nhánh “review bảo mật” chạy song song với “sinh test case”, sau đó gộp kết quả thành một báo cáo. Đây là pattern gì và fan-in kiểu gì?",
+      "options": [
+        "Voting + vote",
+        "**Sectioning** (các phần khác nhau chạy song song) + fan-in **merge**",
+        "Evaluator-optimizer + judge",
+        "Routing + rank"
+      ],
+      "answer": [1],
+      "explain": "**Sectioning** = các việc **khác nhau** song song rồi **merge**. **Voting** = **cùng một việc** chạy nhiều lần rồi vote. Ngoài ra còn rank (chọn tốt nhất) và judge (evaluator chọn)."
+    },
+    {
+      "id": "cp7-q8",
+      "tier": "should",
+      "type": "multi",
+      "q": "Mỗi lần chạy workflow nên ghi lại gì để vận hành được? *(chọn tất cả đáp án đúng)*",
+      "options": [
+        "Phiên bản prompt và model ID",
+        "Token sử dụng và chi phí mỗi việc",
+        "Kết quả từng bước (pass/reject/error) và thời gian",
+        "Nội dung API key để tiện tra cứu khi lỗi"
+      ],
+      "answer": [0, 1, 2],
+      "explain": "Quan sát (W03/W04): **prompt version, model ID, tool call, token, kết quả, thời gian**. **Secret không bao giờ** nằm trong log; chúng phải ở biến môi trường hoặc kho bí mật."
+    },
+    {
+      "id": "cp7-q9",
+      "tier": "should",
+      "type": "single",
+      "q": "Workflow gửi cùng một system prompt dài 3.000 token cho mỗi story, chỉ phần story thay đổi. Cách giảm chi phí và độ trễ?",
+      "options": [
+        "Rút system prompt còn 1 câu",
+        "**Prompt caching**: phần ổn định (system, ví dụ) đặt trước, phần thay đổi đặt sau để tái dùng cache",
+        "Gửi nhiều story trong một request, không cần định dạng",
+        "Đổi sang model nhỏ nhất mà không đo"
+      ],
+      "answer": [1],
+      "explain": "Roadmap W01 nhắc **prompt caching cho tiền tố lặp lại**. Đặt phần ổn định lên đầu (cache được), phần biến động ở sau. Rút prompt hay đổi model mà không đo có thể làm giảm chất lượng."
+    },
+    {
+      "id": "cp7-q10",
+      "tier": "should",
+      "type": "single",
+      "q": "Workflow có vòng “evaluator → sửa → evaluator”. Điều gì **bắt buộc** để workflow vẫn an toàn?",
+      "options": [
+        "Không cần gì, evaluator sẽ tự dừng",
+        "Vòng lặp có **bộ đếm** (ví dụ tối đa 3) và timeout cả lần chạy; hết lượt thì trả best-so-far + trạng thái",
+        "Chỉ cần model đủ mạnh",
+        "Bỏ evaluator đi"
+      ],
+      "answer": [1],
+      "explain": "Gateway Workflow: **đồ thị không có chu trình, hoặc mọi chu trình có bộ đếm rõ ràng**, cộng **timeout end-to-end** cho mỗi lần chạy."
+    },
+    {
+      "id": "cp7-q11",
+      "tier": "could",
+      "type": "single",
+      "q": "Ba tháng sau khi đưa vào dùng, tỉ lệ test case bị QA sửa tăng dần từ 8% lên 25%, dù không ai đổi code. Hiện tượng gì và cách phát hiện sớm?",
+      "options": [
+        "Lỗi ngẫu nhiên, bỏ qua",
+        "**Drift** (dữ liệu đầu vào hoặc ngữ cảnh thay đổi): theo dõi chỉ số chất lượng, lấy mẫu output cho người review, đặt cảnh báo khi vượt ngưỡng",
+        "Model bị hỏng, cần đổi nhà cung cấp",
+        "QA làm việc kém hơn"
+      ],
+      "answer": [1],
+      "explain": "Hallucination guard của Workflow: **monitoring lấy mẫu output cho người review** và **cảnh báo drift** trên chỉ số chất lượng. Phản hồi của người dùng (tỉ lệ bị sửa) là tín hiệu rất tốt."
+    }
+  ],
+  "interview": [
+    {
+      "id": "cp7-iv1",
+      "tier": "must",
+      "q": "Vẽ workflow của mock project. Gate ở đâu, kiểm tra gì bằng code, và khi gate chặn thì chuyện gì xảy ra?",
+      "look": [
+        "Các bước rõ ràng, gate giữa các bước",
+        "Gate kiểm tra bằng code (schema, điều kiện nghiệp vụ)",
+        "Fail fast; nhánh chuyển người/DLQ",
+        "Demo được một input xấu bị chặn"
+      ],
+      "evidence": "Sơ đồ + ảnh gate chặn"
+    },
+    {
+      "id": "cp7-iv2",
+      "tier": "must",
+      "q": "Vì sao phần này bạn chọn workflow mà không chọn agent (hoặc ngược lại)?",
+      "look": [
+        "Đường đi biết trước → workflow",
+        "So sánh chi phí, độ trễ, khả năng kiểm thử, vận hành",
+        "Dùng agent chỉ ở chỗ thật sự cần linh hoạt"
+      ]
+    },
+    {
+      "id": "cp7-iv3",
+      "tier": "must",
+      "q": "Nếu sáng mai AI trong hệ thống của bạn hoạt động sai, bạn làm gì trong 5 phút đầu?",
+      "look": [
+        "Kill switch → đường thủ công",
+        "Xem log/trace: prompt version, model ID, bước lỗi",
+        "Rollback prompt/config, chạy lại eval trước khi bật lại",
+        "Có owner và runbook"
+      ],
+      "evidence": "Mục “Vận hành” trong README"
+    },
+    {
+      "id": "cp7-iv4",
+      "tier": "must",
+      "q": "Routing của bạn xử lý trường hợp không chắc chắn thế nào? Retry và dead-letter queue hoạt động ra sao?",
+      "look": [
+        "Ngưỡng confidence + nhánh dự phòng/chuyển người",
+        "Retry từng bước, chỉ lỗi tạm thời, tối đa 3, backoff + jitter",
+        "Quá giới hạn → DLQ, hàng đợi không bị kẹt"
+      ]
+    },
+    {
+      "id": "cp7-iv5",
+      "tier": "should",
+      "q": "Mỗi việc hệ thống của bạn xử lý tốn bao nhiêu thời gian và chi phí? Bạn đo thế nào?",
+      "look": [
+        "Có số đo hoặc ước lượng có cơ sở",
+        "Log token/thời gian mỗi bước",
+        "Biết cách giảm: caching, model nhỏ cho bước đơn giản, gate sớm"
+      ]
+    },
+    {
+      "id": "cp7-iv6",
+      "tier": "could",
+      "q": "Để đưa project từ mock lên dùng thật cho team, bạn còn thiếu gì? (production readiness)",
+      "look": [
+        "Eval suite, SLO, monitoring, runbook, kill switch, pin model, security review",
+        "Dữ liệu thật: quyền truy cập, nơi lưu, bảo mật",
+        "Vòng phản hồi người dùng, cảnh báo drift"
+      ]
+    }
+  ]
+}

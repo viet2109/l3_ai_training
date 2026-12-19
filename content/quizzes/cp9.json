@@ -1,0 +1,216 @@
+{
+  "module": "cp9",
+  "questions": [
+    {
+      "id": "cp9-q1",
+      "tier": "must",
+      "type": "single",
+      "q": "Trưởng nhóm nói: “Chúng ta đã có RAG rồi: toàn bộ tài liệu dự án nằm trên SharePoint.” Nhận định đúng?",
+      "options": [
+        "Đúng, lưu tài liệu tập trung chính là RAG",
+        "Đó mới là **corpus**; thành RAG khi mỗi câu hỏi **truy xuất** đúng đoạn liên quan và model **trả lời dựa trên đoạn đó, có trích dẫn**",
+        "RAG nghĩa là đưa toàn bộ tài liệu vào prompt",
+        "RAG chỉ cần khi có vector database"
+      ],
+      "answer": [1],
+      "explain": "Hiểu lầm phổ biến nhất. RAG = **retrieve → augment → generate có trích dẫn**. Kho lưu trữ chỉ là corpus; tài liệu còn phải được chuyển thành text, chia chunk, giữ nguồn."
+    },
+    {
+      "id": "cp9-q2",
+      "tier": "must",
+      "type": "single",
+      "q": "Team muốn agent **luôn** tuân thủ coding standard (đặt tên, xử lý lỗi). Đưa coding standard vào đâu?",
+      "options": [
+        "Vào corpus RAG để agent tự tìm khi cần",
+        "Vào **CLAUDE.md / SKILL.md / system prompt**, và phần kiểm được thì enforce bằng lint/hook",
+        "Không cần, model đã biết coding standard chung",
+        "Gửi email cho agent"
+      ],
+      "answer": [1],
+      "explain": "Quy tắc **bắt buộc** không đặt trong RAG, vì truy xuất có thể **bỏ sót** chunk. RAG dành cho tri thức **bên ngoài, thay đổi**, cần tra cứu theo câu hỏi."
+    },
+    {
+      "id": "cp9-q3",
+      "tier": "must",
+      "type": "single",
+      "q": "Người dùng hỏi “Công ty có hỗ trợ đăng nhập vân tay không?”, nhưng tài liệu **không** nhắc đến. Hệ thống RAG tốt sẽ trả lời gì?",
+      "options": [
+        "“Có, hầu hết hệ thống hiện đại đều hỗ trợ.”",
+        "“Không tìm thấy thông tin này trong tài liệu.” (**abstain**), có thể gợi ý nơi hỏi thêm",
+        "Trả lời dựa trên chunk gần giống nhất (về đăng nhập bằng mật khẩu)",
+        "Từ chối mọi câu hỏi về đăng nhập"
+      ],
+      "answer": [1],
+      "explain": "**Abstain** là hành vi đúng khi tài liệu không chứa câu trả lời. Bộ eval nên có **≥ 10% câu không có đáp án** để đo khả năng này."
+    },
+    {
+      "id": "cp9-q4",
+      "tier": "must",
+      "type": "single",
+      "q": "“**Top-k = 3**” trong RAG nghĩa là gì?",
+      "options": [
+        "Model sinh 3 câu trả lời",
+        "Retriever trả về **3 chunk** phù hợp nhất để đưa vào prompt",
+        "Chỉ tìm trong 3 tài liệu đầu tiên",
+        "Mỗi chunk dài 3 câu"
+      ],
+      "fixed": true,
+      "answer": [1],
+      "explain": "**Top-k** là số chunk retriever trả về. k nhỏ thì dễ sót bằng chứng (recall thấp), k lớn thì nhiều nhiễu và tốn token (precision thấp). Chọn k bằng eval."
+    },
+    {
+      "id": "cp9-q5",
+      "tier": "must",
+      "type": "single",
+      "q": "Trợ lý hỏi đáp chính sách nhân sự: câu hỏi ngắn, dễ đoán, cần chi phí ổn định. Hình dạng RAG phù hợp?",
+      "options": [
+        "**Classic RAG**: code luôn truy xuất 1 lần rồi gọi model với các chunk",
+        "Agentic RAG với 10 vòng tìm kiếm",
+        "Không cần truy xuất, fine-tune model",
+        "Multi-agent RAG"
+      ],
+      "answer": [0],
+      "explain": "Câu hỏi dễ đoán → **classic RAG** (pipeline): đơn giản, rẻ, dễ đánh giá. **Agentic RAG** (agent gọi tool search, có thể tìm lại) hợp với điều tra nhiều bước."
+    },
+    {
+      "id": "cp9-q6",
+      "tier": "must",
+      "type": "multi",
+      "q": "Điều nào **đúng** về một augmented prompt tốt? *(chọn tất cả đáp án đúng)*",
+      "options": [
+        "Các chunk được bọc trong thẻ kèm **ID nguồn**",
+        "Chỉ dẫn yêu cầu **chỉ** dựa trên tài liệu và **trích nguồn** từng ý",
+        "Có lối thoát “Không tìm thấy trong tài liệu”",
+        "Yêu cầu model bổ sung kiến thức chung nếu tài liệu thiếu, để câu trả lời đầy đủ"
+      ],
+      "answer": [0, 1, 2],
+      "explain": "Grounding = trả lời **chỉ** từ chunk, **trích nguồn**, và được phép **abstain**. Cho model tự “bổ sung kiến thức chung” là mở cửa cho hallucination, làm mất ý nghĩa của trích dẫn."
+    },
+    {
+      "id": "cp9-q7",
+      "tier": "should",
+      "type": "single",
+      "q": "Eval cho kết quả: recall@3 = 0,55; faithfulness = 0,95. Nên ưu tiên sửa gì?",
+      "options": [
+        "Viết lại prompt sinh câu trả lời",
+        "Sửa **truy xuất**: chunking, tìm kiếm (hybrid), reranking. Phần sinh đang trung thực nhưng thường không nhận được bằng chứng đúng",
+        "Đổi sang model lớn hơn",
+        "Tăng nhiệt độ sinh"
+      ],
+      "answer": [1],
+      "explain": "Tách đo **truy xuất** và **sinh**. Recall thấp → bằng chứng đúng không vào được prompt; prompt hay đến mấy cũng không cứu được. “Chất lượng trả lời không bao giờ tốt hơn chất lượng truy xuất.”"
+    },
+    {
+      "id": "cp9-q8",
+      "tier": "should",
+      "type": "single",
+      "q": "Người dùng hỏi theo mã lỗi chính xác “ERR-504-GW”, nhưng tìm kiếm ngữ nghĩa (embedding) trả về các đoạn nói chung về “lỗi mạng”. Cải thiện thế nào?",
+      "options": [
+        "Bỏ hẳn embedding",
+        "**Hybrid search**: kết hợp BM25 (khớp từ khoá chính xác như mã lỗi) với embedding (ngữ nghĩa), rồi rerank",
+        "Tăng top-k lên 50",
+        "Yêu cầu người dùng không hỏi mã lỗi"
+      ],
+      "answer": [1],
+      "explain": "BM25 giỏi với **mã, tên riêng, số hiệu**; embedding giỏi khi người hỏi **dùng từ khác** tài liệu. **Hybrid + rerank** lấy được ưu điểm của cả hai."
+    },
+    {
+      "id": "cp9-q9",
+      "tier": "should",
+      "type": "single",
+      "q": "Chunk nào được chuẩn bị **tốt nhất** cho RAG?",
+      "options": [
+        "Cả tài liệu 80 trang là một chunk",
+        "Mỗi câu là một chunk, không kèm thông tin nguồn",
+        "Cắt theo heading/mục, vài trăm từ, overlap nhỏ, **mỗi chunk giữ doc ID + tên mục**",
+        "Cắt ngẫu nhiên mỗi 50 ký tự"
+      ],
+      "answer": [2],
+      "explain": "Chunk tốt: **đủ ngữ cảnh**, **theo cấu trúc** tài liệu, **giữ nguồn** để trích dẫn và kiểm tra. Quá to thì loãng và tốn token; quá nhỏ thì mất ngữ cảnh."
+    },
+    {
+      "id": "cp9-q10",
+      "tier": "should",
+      "type": "single",
+      "q": "Skill `support-faq` cần tra cứu 6 tài liệu ngắn về quy trình hỗ trợ khách hàng. Cách đơn giản nhất để có “RAG” trong skill?",
+      "options": [
+        "Dựng vector database riêng",
+        "Đặt tài liệu trong `references/` và ghi trong SKILL.md: “câu hỏi về X thì đọc file Y”",
+        "Copy cả 6 tài liệu vào description của skill",
+        "Đưa cả 6 tài liệu vào CLAUDE.md"
+      ],
+      "answer": [1],
+      "explain": "Corpus nhỏ → `references/` + chỉ dẫn đọc đúng file (nạp khi cần, nhờ cơ chế 3 tầng). Corpus lớn hơn → script `scripts/search` in top chunk kèm ID. Agent → tool `search_docs`."
+    },
+    {
+      "id": "cp9-q11",
+      "tier": "could",
+      "type": "single",
+      "q": "Chunk “Doanh thu tăng 3% so với quý trước” được truy xuất nhưng người đọc không biết đó là công ty nào, quý nào. Kỹ thuật nào giúp?",
+      "options": [
+        "Contextual retrieval: thêm một đoạn ngữ cảnh ngắn về tài liệu (công ty, kỳ báo cáo) vào từng chunk **trước khi** index",
+        "Giảm top-k xuống 1",
+        "Xoá các chunk ngắn",
+        "Dùng model lớn hơn"
+      ],
+      "answer": [0],
+      "explain": "**Contextual retrieval** (contextual chunk enrichment) thêm ngữ cảnh tài liệu vào từng chunk trước khi tạo embedding/BM25, giúp cả tìm kiếm lẫn trích dẫn chính xác hơn."
+    }
+  ],
+  "interview": [
+    {
+      "id": "cp9-iv1",
+      "tier": "must",
+      "q": "RAG là gì? Vì sao “RAG là nơi lưu tài liệu” là hiểu lầm?",
+      "look": [
+        "Retrieve → augment → generate có trích dẫn",
+        "Corpus chỉ là nguyên liệu; cần chunk, giữ nguồn, truy xuất theo câu hỏi",
+        "Quy tắc bắt buộc không đặt trong RAG",
+        "Ví dụ thực tế trong công việc"
+      ]
+    },
+    {
+      "id": "cp9-iv2",
+      "tier": "must",
+      "q": "Giải thích output lệnh `ask` trong lab: chunk nào được chọn, vì sao, và câu hỏi ngoài tài liệu được xử lý thế nào?",
+      "look": [
+        "Top-k, điểm số, ID nguồn",
+        "Trích dẫn trỏ đúng chunk",
+        "Abstain khi điểm dưới ngưỡng / không có bằng chứng"
+      ],
+      "evidence": "Ảnh `npm run cp9 -- ask …`"
+    },
+    {
+      "id": "cp9-iv3",
+      "tier": "must",
+      "q": "Mock project của bạn có cần RAG không? Nếu có thì classic hay agentic, corpus là gì?",
+      "look": [
+        "Quyết định có lý do (cần hoặc không cần)",
+        "Phân biệt classic và agentic đúng",
+        "Biết vị trí RAG trong skill/agent"
+      ],
+      "evidence": "Đoạn “Có cần RAG không?” trong README"
+    },
+    {
+      "id": "cp9-iv4",
+      "tier": "should",
+      "q": "Bạn đánh giá một hệ thống RAG thế nào? Kết quả eval nào cho thấy lỗi ở truy xuất, kết quả nào cho thấy lỗi ở phần sinh?",
+      "look": [
+        "recall@k, precision@k, MRR cho truy xuất",
+        "Faithfulness, citation accuracy, abstention cho phần sinh",
+        "Bộ eval có câu không có đáp án"
+      ],
+      "evidence": "Ảnh `npm run cp9:eval`"
+    },
+    {
+      "id": "cp9-iv5",
+      "tier": "could",
+      "q": "Khi nào cần hybrid search, reranker, contextual retrieval? Bạn quyết định bằng gì?",
+      "look": [
+        "Hybrid khi có cả từ khoá chính xác và diễn đạt khác",
+        "Reranker khi top-k nhiều nhiễu",
+        "Quyết định dựa trên eval, không theo trào lưu"
+      ]
+    }
+  ]
+}

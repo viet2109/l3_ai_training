@@ -1,0 +1,20 @@
+{
+  "_readme": "Bộ câu hỏi đánh giá RAG. 'relevant' = các chunk chứa đáp án; mảng rỗng = câu KHÔNG có đáp án trong tài liệu (hệ thống phải abstain). Giữ ≥ 10% câu không có đáp án. Thêm câu của bạn ở cuối.",
+  "questions": [
+    { "q": "Link đặt lại mật khẩu có hiệu lực bao lâu?", "relevant": ["chinh-sach-mat-khau#2"] },
+    { "q": "Nhập sai mật khẩu mấy lần thì bị khoá?", "relevant": ["faq-tai-khoan#4"] },
+    { "q": "Mật khẩu cần tối thiểu bao nhiêu ký tự?", "relevant": ["chinh-sach-mat-khau#1"] },
+    { "q": "Được đổi trả sản phẩm trong bao nhiêu ngày?", "relevant": ["chinh-sach-doi-tra#1"] },
+    { "q": "Bao lâu thì nhận được tiền hoàn?", "relevant": ["chinh-sach-doi-tra#3"] },
+    { "q": "Đơn hàng bao nhiêu tiền thì được miễn phí vận chuyển?", "relevant": ["van-chuyen#1"] },
+    { "q": "Giao hàng nội thành mất mấy ngày?", "relevant": ["van-chuyen#2"] },
+    { "q": "Thanh toán khi nhận hàng (COD) áp dụng cho đơn tối đa bao nhiêu?", "relevant": ["thanh-toan#1"] },
+    { "q": "Nhật ký truy cập được lưu trong bao lâu?", "relevant": ["bao-mat-du-lieu#2"] },
+    { "q": "Yêu cầu xoá tài khoản được xử lý trong bao lâu?", "relevant": ["faq-tai-khoan#5"] },
+    { "q": "Làm sao để bật xác thực hai lớp?", "relevant": ["faq-tai-khoan#6"] },
+    { "q": "Quên pass thì phải làm gì?", "relevant": ["chinh-sach-mat-khau#2", "faq-tai-khoan#4"], "_note": "Người hỏi dùng từ khác tài liệu (quên pass ≠ đặt lại mật khẩu): BM25 thuần từ khoá dễ trượt câu này" },
+    { "q": "Công ty có hỗ trợ đăng nhập bằng vân tay không?", "relevant": [] },
+    { "q": "Nhân viên được nghỉ phép bao nhiêu ngày mỗi năm?", "relevant": [] },
+    { "q": "ShopMini có bán đồng hồ thông minh không?", "relevant": [] }
+  ]
+}

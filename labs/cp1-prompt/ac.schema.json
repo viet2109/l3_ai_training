@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hợp đồng đầu ra: AC trích từ một user story",
+  "type": "object",
+  "required": ["story_id", "acceptance_criteria", "open_questions", "suspicious_input"],
+  "additionalProperties": false,
+  "properties": {
+    "story_id": { "type": "string", "pattern": "^US-\\d{3}$" },
+    "acceptance_criteria": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["id", "given", "when", "then"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^AC\\d+$" },
+          "given": { "type": "string", "minLength": 3 },
+          "when": { "type": "string", "minLength": 3 },
+          "then": { "type": "string", "minLength": 3 }
+        }
+      }
+    },
+    "open_questions": { "type": "array", "items": { "type": "string", "minLength": 3 } },
+    "suspicious_input": { "type": "boolean" }
+  }
+}
