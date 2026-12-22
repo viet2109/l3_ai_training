@@ -58,22 +58,33 @@ Trang web có bản **1 file HTML** (`dist/l3-companion.html`) mở trực tiế
 
 ## 2. Chọn AI tool và bảng ánh xạ khái niệm
 
-Nội dung chương trình dùng **Claude Code** làm công cụ tham chiếu, vì các khái niệm của roadmap (Skill, Hook, Subagent, MCP, Permissions) ánh xạ **1–1** vào nó. Dùng công cụ khác vẫn học được: tìm tính năng tương đương theo bảng dưới.
+Nội dung chương trình dùng **Claude Code** làm công cụ tham chiếu. Dùng **Gemini** thì cài **Google Antigravity**: bài học, quiz và lab giống hệt nhau, chỉ khác chỗ đặt file cấu hình. CP2, CP3, CP4 và CP8 có khung **"Dùng Antigravity (Gemini)"** ở đúng chỗ cần đổi.
 
-| Khái niệm (roadmap) | Claude Code | Công cụ khác (tham khảo, tên gọi đổi theo phiên bản) |
-|---|---|---|
-| Bộ nhớ dự án | `CLAUDE.md` (`/init` để tạo) | `AGENTS.md`, "rules", "custom instructions" (ví dụ `.github/copilot-instructions.md`) |
-| Skill | `.claude/skills/<tên>/SKILL.md` | Nhiều công cụ đã hỗ trợ chuẩn mở Agent Skills; nếu chưa: rules theo ngữ cảnh |
-| MCP server | `.mcp.json` hoặc `claude mcp add` | Cấu hình MCP riêng của công cụ (ví dụ `.vscode/mcp.json`, `.cursor/mcp.json`) |
-| Subagent | `.claude/agents/<tên>.md` | "custom agents"/"agent mode" nếu có |
-| Hook | `hooks` trong `.claude/settings.json` | Nếu không có: dùng git hooks / script bọc ngoài |
-| Permissions | `permissions` allow/ask/deny, `/permissions` | Chế độ phê duyệt lệnh/sửa file của công cụ |
-| Plan mode | Shift+Tab chuyển chế độ | Chế độ "ask"/"plan" nếu có |
+| Khái niệm (roadmap) | Claude Code | Antigravity (Gemini) | Công cụ khác (tên gọi đổi theo phiên bản) |
+|---|---|---|---|
+| Bộ nhớ dự án | `CLAUDE.md` (`/init` để tạo) | `AGENTS.md` hoặc `GEMINI.md` | "rules", "custom instructions" (ví dụ `.github/copilot-instructions.md`) |
+| Skill | `.claude/skills/<tên>/SKILL.md` | `.agents/skills/<tên>/SKILL.md` | Nhiều công cụ đã hỗ trợ chuẩn mở Agent Skills; nếu chưa: rules theo ngữ cảnh |
+| MCP server | `.mcp.json` hoặc `claude mcp add` | `.agents/mcp_config.json` hoặc `agy mcp add` | Cấu hình MCP riêng (ví dụ `.vscode/mcp.json`, `.cursor/mcp.json`) |
+| Subagent | `.claude/agents/<tên>.md` | `.agents/agents/<tên>.md` | "custom agents"/"agent mode" nếu có |
+| Hook | `hooks` trong `.claude/settings.json` | `.agents/hooks.json` (**cách chặn khác**, xem [CP8](#/m/cp8)) | Nếu không có: dùng git hooks / script bọc ngoài |
+| Permissions | `permissions` allow/ask/deny, `/permissions` | allow/ask/deny trong `~/.gemini/antigravity-cli/settings.json`, `/permissions` | Chế độ phê duyệt lệnh/sửa file của công cụ |
+| Plan mode | Shift+Tab chuyển chế độ | `/plan` | Chế độ "ask"/"plan" nếu có |
 
 :::details Claude Code: cài đặt và lệnh hay dùng
 - **Cài đặt**: xem [hướng dẫn chính thức](https://code.claude.com/docs/en/setup). Trên Windows, Claude Code cần **Git for Windows**.
 - **Đăng nhập**: chạy `claude` trong thư mục dự án, đăng nhập bằng tài khoản Claude (gói Pro/Max có Claude Code).
 - **Lệnh hay dùng**: `/init` (tạo CLAUDE.md) · `/clear` (phiên mới, dùng khi chạy trigger test) · `/compact` (tóm tắt ngữ cảnh) · `/mcp` (xem MCP server) · `/agents` (quản lý subagent) · `/permissions` · `/hooks` · `/model` · **Esc** (dừng) · **Shift+Tab** (đổi chế độ: hỏi trước / tự sửa / plan).
+:::
+
+:::details Antigravity (Gemini): cài đặt và lệnh hay dùng
+- **Đừng cài nhầm Gemini CLI.** Từ 18/06/2026, gói miễn phí và Google AI Pro/Ultra dùng **Antigravity CLI** (lệnh `agy`); Gemini CLI cũ chỉ còn cho tổ chức có Gemini Code Assist hoặc API key trả phí. Nhiều bài hướng dẫn trên mạng chưa cập nhật.
+- **Web chat Gemini không đủ**: các lab cần agent đọc file và chạy lệnh trên máy bạn.
+- **Cài đặt**: theo [trang chính thức](https://antigravity.google/docs/getting-started/?tab=cli) (Windows 10/11, macOS, Linux), rồi kiểm tra bằng `agy --version`.
+- **Mở phiên**: chạy `agy` ở **thư mục gốc repo**, đăng nhập tài khoản Google cá nhân, xác nhận tin cậy thư mục.
+- **Khi học, dùng chế độ `default`** (đổi bằng Shift+Tab hoặc `/config`). Nếu máy hỗ trợ, `agy` mở sẵn ở chế độ `auto`: tự sửa file và tự chạy lệnh trong sandbox, nên bạn sẽ không thấy bước xin phép mà CP3 và CP8 muốn bạn quan sát.
+- **Lệnh hay dùng**: `/new` hoặc `/clear` (phiên mới, dùng khi chạy trigger test) · `/compact` · `/context` · `/skills` · `/mcp` · `/agents` · `/permissions` · `/hooks` · `/model`.
+- **Học chung với bạn dùng Claude Code?** Viết quy tắc dự án vào `AGENTS.md`, rồi tạo `CLAUDE.md` chỉ có một dòng `@AGENTS.md`. Hai công cụ đọc cùng một nội dung.
+- Phần Antigravity trong site viết theo tài liệu chính thức (12/2026) và **chưa được chạy thử trên Antigravity thật**. Thấy khác thì tin tài liệu của Google và báo mentor.
 :::
 
 ## 3. Lab chạy offline, Claude API là tuỳ chọn

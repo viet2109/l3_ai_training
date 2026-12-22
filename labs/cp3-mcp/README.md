@@ -36,6 +36,14 @@ Quyền trong `.claude/settings.json` (tên tool MCP có dạng `mcp__<server>__
 
 Dữ liệu làm việc nằm ở `cp3-mcp/data/store.json` (tạo từ `shared/stories.json` ở lần chạy đầu). Muốn làm lại từ đầu: xoá thư mục `data/`.
 
+## Kết nối vào Antigravity (Gemini)
+
+1. `npm run antigravity -- mcp` (trong `labs/`) tạo `.agents/mcp_config.json` ở gốc repo. File đã có thì script không ghi đè mà in nội dung để bạn tự gộp.
+2. Mở phiên `agy` mới ở gốc repo, gõ `/mcp` để xem `story-tracker` đã *connected*, rồi thử hai câu ở bước 3 phía trên.
+3. Đổi `STORY_TRACKER_MODE` thành `readonly` trong file đó, mở phiên mới và thử ghi lại: **server** từ chối.
+
+Luật quyền có dạng `mcp(story-tracker/get_story)`, đặt trong `~/.gemini/antigravity-cli/settings.json`. Mẫu đầy đủ ở trang học CP3, mục 5.
+
 ## Mở rộng (bước 5)
 
 Thêm tool `list_open_questions(story_id)` (chỉ đọc) trả về `open_questions` của story. Viết mô tả theo mẫu của 3 tool có sẵn: **làm gì, khi nào dùng, trả về gì, lỗi thường gặp**. Chạy lại `npm run cp3:test`: ca `[mở rộng]` sẽ tự chạy khi tool tồn tại.

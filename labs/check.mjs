@@ -66,6 +66,7 @@ const LABS = [
   { name: 'CP7 · so sánh kiểu workflow', args: ['cp7-workflow/compare.mjs', '--trials', '5'] },
   { name: 'CP7 · báo cáo chi phí', args: ['cp7-workflow/cost-report.mjs'] },
   { name: 'CP8 · hook test', args: ['cp8-harness/test-hooks.mjs'] },
+  { name: 'CP8 · hook test (Antigravity)', args: ['cp8-harness/test-hooks.mjs', '--harness', 'antigravity'] },
   { name: 'CP9 · RAG eval', args: ['cp9-rag/rag.mjs', 'eval'] },
 ];
 

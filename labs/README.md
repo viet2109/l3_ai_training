@@ -23,9 +23,10 @@ Kết quả mong đợi: toàn bộ ✔. Dòng ⚠ ở CP4 nghĩa là bài tập
 | `cp5-multi-agent/` | CP5 Multi-agent | `npm run cp5 -- --story US-102` |
 | `cp6-orchestrator/` | CP6 Orchestrator + evaluator | `npm run cp6 -- --story US-102 --inject timeout` |
 | `cp7-workflow/` | CP7 Workflow production | `npm run cp7 -- --flaky 0.5` · `npm run cp7 -- --kill-switch` · `npm run cp7:compare` · `npm run cp7:cost` |
-| `cp8-harness/` | CP8 Harness (nhận biết) | `npm run cp8:test` |
+| `cp8-harness/` | CP8 Harness (nhận biết) | `npm run cp8:test` · `npm run cp8:test -- --harness antigravity` |
 | `cp9-rag/` | CP9 RAG (nhận biết) | `npm run cp9 -- ask "…"` · `npm run cp9:eval` |
 | `shared/` | Dữ liệu và thư viện dùng chung | 10 user story giả lập của "ShopMini", 6 tài liệu chính sách, schema, router, retry/circuit breaker |
+| `antigravity/` | Cho người dùng Gemini | `npm run antigravity -- mcp` (CP3) · `npm run antigravity -- hooks` (CP8) |
 
 Mọi dữ liệu là **giả lập**. Kết quả chạy được ghi vào `out/` và `traces/` trong từng lab; xoá thoải mái.
 

@@ -154,6 +154,24 @@ Skill **không tự chạy**. Agent đọc SKILL.md rồi thực thi script bằ
 - Trong Claude Code, `allowed-tools` (thử nghiệm) cho phép **duyệt sẵn** một số tool khi skill đang hoạt động. Chỉ liệt kê đúng những gì cần.
 :::
 
+:::details Dùng Antigravity (Gemini): đặt skill ở đâu?
+`SKILL.md` là chuẩn mở, nên **cùng một thư mục skill** chạy được ở cả hai công cụ. Chỉ đổi chỗ đặt:
+
+| | Claude Code | Antigravity |
+|---|---|---|
+| Trong repo | `.claude/skills/` | `.agents/skills/` |
+| Mọi dự án | `~/.claude/skills/` | `~/.gemini/config/skills/` |
+| Phiên mới để thử trigger | `/clear` | `/new` |
+
+- Ở lab bên dưới, thay `.claude/skills/` bằng `.agents/skills/`. Gõ `/skills` để xem skill đã được nhận chưa.
+- Tài liệu Antigravity chỉ liệt kê `name`, `description`, `disable-slash-command` trong frontmatter. **Đừng dựa vào `allowed-tools`** để cấp quyền; dùng luật quyền ở [CP3](#/m/cp3).
+- Giữ `SKILL.md` dưới 500 dòng: mỗi lần đọc file, Antigravity chỉ trả tối đa 800 dòng hoặc 45 KB.
+
+**Bài hay cho cả nhóm:** cho skill của bạn chạy trên công cụ của bạn cùng nhóm. Chỗ nào gãy là chỗ skill đang phụ thuộc vào một harness cụ thể.
+
+Nguồn: [Antigravity: Agent skills](https://antigravity.google/docs/skills/)
+:::
+
 ## 5. Chọn đúng "viên gạch": Skill hay thứ khác?
 
 | Thành phần | Bản chất | Khi nào được nạp | Dùng cho |
@@ -243,7 +261,7 @@ Skill tải lên một nơi **không tự đồng bộ** sang nơi khác. Skill 
 **Mục tiêu:** quan sát skill mẫu hoạt động (3 tầng nạp, trigger), rồi **tự viết một skill** cho mock project và kiểm chứng nó.
 
 **Phần A: chạy skill mẫu (25')**
-1. Copy `labs/cp2-skill/testcase-writer/` vào `.claude/skills/` của repo thực hành (hoặc `~/.claude/skills/` cho mọi dự án).
+1. Copy `labs/cp2-skill/testcase-writer/` vào `.claude/skills/` của repo thực hành (hoặc `~/.claude/skills/` cho mọi dự án). Antigravity: `.agents/skills/`.
 2. Kiểm tra cấu trúc bằng linter:
    ```sh
    node labs/cp2-skill/check-skill.mjs .claude/skills/testcase-writer

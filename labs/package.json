@@ -9,6 +9,7 @@
   },
   "scripts": {
     "check": "node check.mjs",
+    "antigravity": "node antigravity/setup.mjs",
     "cp1:validate": "node cp1-prompt/validate.mjs",
     "cp3:server": "node cp3-mcp/server.mjs",
     "cp3:test": "node cp3-mcp/test-client.mjs",

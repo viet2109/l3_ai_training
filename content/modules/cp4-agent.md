@@ -207,6 +207,30 @@ Không bịa chi tiết không có trong tài liệu.
 - Mô tả hẹp, tool tối thiểu, **định dạng đầu ra rõ ràng**. Agent chính phải **kiểm tra** kết quả subagent trả về.
 - Giữ độ sâu giao việc **nông** (1–2 tầng); chỉ chạy song song những việc **độc lập**. Phần này học kỹ ở [CP5](#/m/cp5).
 
+:::details Dùng Antigravity (Gemini): khai báo subagent
+Cùng ý tưởng, khác thư mục và tên tool:
+
+```markdown title=".agents/agents/story-analyst.md"
+---
+name: story-analyst
+description: Phân tích một user story và trả về danh sách AC, rủi ro, câu hỏi mở. Dùng khi cần
+  đọc story/tài liệu dài mà không muốn làm đầy ngữ cảnh chính.
+tools:
+  - read_file
+mainAgent: false
+model: flash
+---
+(phần chỉ dẫn giữ nguyên như ví dụ trên)
+```
+
+- **Gõ đúng tên tool** (`read_file`, `write_file`, `edit_file`, `run_command`). Tài liệu ghi nhận lỗi: sai tên tool có thể làm subagent **treo**.
+- `model` nhận `inherit`, `flash` hoặc `pro`, không phải `sonnet`.
+- Antigravity cho lồng tới 10 tầng. Đó là trần kỹ thuật, không phải khuyến nghị: vẫn giữ 1–2 tầng.
+- Theo dõi subagent đang chạy bằng `/agents`.
+
+Nguồn: [Antigravity: Custom subagents](https://antigravity.google/docs/subagents/)
+:::
+
 ## 7. Đánh giá và quan sát agent
 
 **pass@k** = thành công **ít nhất 1 lần** trong k lần thử. **pass^k** = thành công **cả k lần**.
@@ -303,7 +327,7 @@ Mặc định cho mock project: dùng harness có sẵn (Claude Code hoặc Agen
 
 **Phần C: áp dụng vào mock project (30')**
 6. Thêm `progress.md` theo mẫu ở mục 4 vào mock project, giao agent (Claude Code hoặc tool của bạn) một việc nhiều bước, **đóng phiên giữa chừng**, mở phiên mới và yêu cầu "đọc progress.md và tiếp tục".
-7. *(🟡)* Tạo 1 subagent trong `.claude/agents/` cho một việc nặng ngữ cảnh của project, với tools tối thiểu và định dạng đầu ra rõ.
+7. *(🟡)* Tạo 1 subagent trong `.claude/agents/` (Antigravity: `.agents/agents/`) cho một việc nặng ngữ cảnh của project, với tools tối thiểu và định dạng đầu ra rõ.
 8. *(🟢)* Có API key: `npm run cp4 -- --backend claude --story US-102`, so sánh trace với FakeModel.
 
 **Phần D: đo độ tin cậy (20')** *(🟡 Nên làm)*

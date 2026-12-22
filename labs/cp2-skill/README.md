@@ -18,4 +18,5 @@ node labs/cp2-skill/testcase-writer/scripts/validate_cases.mjs labs/cp4-agent/ou
 
 Trên Windows (PowerShell) thay `cp -r` bằng `Copy-Item -Recurse labs/cp2-skill/testcase-writer .claude/skills/`.
 
+Dùng Antigravity: thay `.claude/skills` bằng `.agents/skills` trong các lệnh trên.
 **Lưu ý an toàn:** skill chạy bằng quyền của agent, tức là quyền của bạn. Đọc kỹ SKILL.md và mọi script trước khi cài skill tải từ nơi khác; `check-skill.mjs` cảnh báo các thao tác cần review (xoá file, gọi mạng, đọc secret, chạy shell).

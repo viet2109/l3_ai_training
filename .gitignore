@@ -10,3 +10,7 @@ labs/**/traces/
 labs/cp3-mcp/data/
 labs/cp3-mcp/audit.log
 
+
+# Cấu hình Antigravity tạo bởi "npm run antigravity" (chứa đường dẫn trên máy bạn)
+.agents/mcp_config.json
+.agents/hooks.json

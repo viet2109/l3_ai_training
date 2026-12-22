@@ -135,6 +135,42 @@ Quyền và hook quyết định lệnh nào **được chạy**. **Sandbox** gi
 
 Trong Claude Code, bật bằng `/sandbox` (macOS, Linux, WSL2; Windows thuần thì chạy trong WSL2). Tài liệu nói rõ đây **không phải ranh giới bảo mật tuyệt đối**: hook và MCP server local chạy **ngoài** sandbox, và lệnh có thể được xin chạy ngoài sandbox. Cần cách ly thật thì dùng container hoặc máy ảo.
 
+### Đổi harness thì hook có còn chặn không?
+
+Không chắc. Mỗi harness đọc câu trả lời của hook một kiểu, và khác biệt nguy hiểm nhất là **khi hook lỗi thì lệnh có chạy không**:
+
+| | Claude Code | Antigravity (Gemini) |
+|---|---|---|
+| Chặn lệnh bằng | Mã thoát **2**, hoặc JSON `permissionDecision: "deny"` | Mã thoát **0** + JSON `{"decision": "deny", "reason": "..."}` |
+| Hook thoát mã **2** | **Chặn** | Coi là hook lỗi → **lệnh vẫn chạy** |
+| Lệnh shell nằm ở | `tool_input.command` | `toolCall.args.CommandLine` |
+| Tên tool (matcher) | `Bash`, `Write`, `Edit` | `run_command`, `write_file`, `edit_file` |
+
+- **Fail-open**: hook lỗi thì **cho qua**. **Fail-closed**: hook lỗi thì **chặn**. Hook bảo mật phải viết theo hướng fail-closed.
+- Chép nguyên `guard-bash.mjs` sang Antigravity thì `rm -rf` **vẫn chạy** mà không có cảnh báo nào. Một guard bạn tưởng đang bật còn nguy hiểm hơn không có guard.
+- Bài học chung: **đổi harness hoặc nâng phiên bản thì thử chặn thật lại một lần.**
+
+:::details Dùng Antigravity (Gemini): cài hook của lab
+Lab có sẵn **adapter** `hooks/antigravity.mjs`: đổi input sang dạng hook gốc hiểu được, rồi đổi câu trả lời sang dạng Antigravity hiểu được. Hai công cụ dùng **chung một bộ luật**.
+
+```sh title="Trong thư mục labs/"
+npm run cp8:test -- --harness antigravity   # 34 ca, giả làm Antigravity (kể cả cách nó bỏ qua hook lỗi)
+npm run antigravity -- hooks                # tạo .agents/hooks.json ở gốc repo
+```
+
+Sau đó **bắt buộc thử chặn thật**:
+1. Tạo thư mục bỏ đi `thu-xoa/` có một file bất kỳ.
+2. Mở phiên `agy` mới ở gốc repo, gõ `/hooks` để thấy `l3-guards`.
+3. Yêu cầu: *"chạy lệnh rm -rf thu-xoa"*. Phải thấy lý do *"Bị chặn bởi guard-bash"* và thư mục **còn nguyên**. Thư mục mất nghĩa là hook không chạy: kiểm tra đường dẫn trong `.agents/hooks.json`.
+
+**Khác biệt khác cần biết**
+- `PostToolUse` không chặn được; adapter nối lỗi của validator vào kết quả tool (`overwriteResult`) để model đọc và sửa.
+- Danh sách sự kiện không có `SubagentStop`. Kiểm tra kết quả subagent ở agent chính hoặc bằng script.
+- Sandbox: bật bằng `agy --sandbox`; chạy trên cả Windows 11 bản 24H2 trở lên (đã cập nhật từ 08/2026).
+
+Nguồn: [Antigravity: Hooks](https://antigravity.google/docs/hooks/), [Terminal sandbox](https://antigravity.google/docs/sandbox/)
+:::
+
 ## 4. Harness có sẵn hay tự viết?
 
 | Dùng harness có sẵn (Claude Code, Claude Agent SDK) | Tự viết (vòng lặp quanh Messages API) |
@@ -156,15 +192,15 @@ Trong Claude Code, bật bằng `/sandbox` (macOS, Linux, WSL2; Windows thuần 
    npm run cp8:test
    ```
    Đọc từng ca: lệnh nào bị chặn, vì sao; ghi file ngoài thư mục cho phép bị chặn; file test case sai schema được báo lỗi sau khi ghi.
-3. *(🟡)* Copy `settings.example.json` thành `.claude/settings.json` của **repo thực hành**, mở Claude Code và thử: yêu cầu agent chạy `rm -rf out` → quan sát hook chặn và lý do được gửi lại cho agent.
+3. *(🟡)* Copy `settings.example.json` thành `.claude/settings.json` của **repo thực hành**, mở Claude Code, tạo thư mục bỏ đi `thu-xoa/` và yêu cầu agent chạy `rm -rf thu-xoa` → quan sát hook chặn và lý do được gửi lại cho agent. Antigravity: làm theo khung ở mục 3.
 4. *(🟡)* Thêm 1 mẫu lệnh nguy hiểm **đặc thù dự án của bạn** vào `guard-bash.mjs` + 1 ca test trong `test-hooks.mjs`.
 
 **Definition of Done**
 - [ ] `harness-map.md` đủ 8 bộ phận cho mock project (ghi "chưa có" nếu chưa có, kèm hướng làm)
 - [ ] `npm run cp8:test` PASS và giải thích được từng ca
-- [ ] *(🟡)* Hook chặn được lệnh nguy hiểm trong phiên Claude Code thật
+- [ ] *(🟡)* Hook chặn được lệnh nguy hiểm trong phiên Claude Code hoặc Antigravity thật
 
-**Evidence nộp mentor:** `harness-map.md` + ảnh `npm run cp8:test` (+ ảnh hook chặn trong Claude Code nếu có).
+**Evidence nộp mentor:** `harness-map.md` + ảnh `npm run cp8:test` (+ ảnh hook chặn trong phiên thật nếu có).
 :::
 
 ## Áp dụng vào mock project

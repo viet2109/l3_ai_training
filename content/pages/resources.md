@@ -31,6 +31,7 @@ Roadmap còn có các bộ **cheatsheet** chuyên sâu (AI agents, RAG, prompt e
 | MCP | [Giới thiệu](https://modelcontextprotocol.io/docs/getting-started/intro) · [Kiến trúc](https://modelcontextprotocol.io/docs/learn/architecture) · [Security best practices](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices) · [TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) |
 | Claude Code | [Tổng quan](https://code.claude.com/docs/en/overview) · [Skills](https://code.claude.com/docs/en/skills) · [Subagents](https://code.claude.com/docs/en/sub-agents) · [Hooks](https://code.claude.com/docs/en/hooks) · [MCP](https://code.claude.com/docs/en/mcp) · [Settings](https://code.claude.com/docs/en/settings) |
 | Claude Agent SDK | [Overview](https://code.claude.com/docs/en/agent-sdk/overview) |
+| Google Antigravity (Gemini) | [Cài đặt](https://antigravity.google/docs/getting-started/?tab=cli) · [Skills](https://antigravity.google/docs/skills/) · [Subagents](https://antigravity.google/docs/subagents/) · [Hooks](https://antigravity.google/docs/hooks/) · [MCP](https://antigravity.google/docs/mcp/) · [Permissions](https://antigravity.google/docs/permissions/) |
 | Bảo mật LLM | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) · [The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) |
 
 ## Lệnh lab hay dùng
@@ -49,7 +50,8 @@ Chạy trong thư mục `labs/` (sau `npm install`):
 | `npm run cp6 -- --story US-102 [--inject timeout] [--budget-steps 5]` | Router + evaluator + circuit breaker (CP6) |
 | `npm run cp7 [-- --kill-switch] [-- --flaky 0.5]` | Workflow 10 story: gate, human queue, DLQ (CP7) |
 | `npm run cp7:compare` · `npm run cp7:cost` | So chất lượng/chi phí/độ trễ của 3 kiểu workflow · báo cáo chi phí mỗi việc và SLO (CP7) |
-| `npm run cp8:test` | Kiểm thử các hook (CP8) |
+| `npm run cp8:test [-- --harness antigravity]` | Kiểm thử các hook, giả làm Claude Code hoặc Antigravity (CP8) |
+| `npm run antigravity -- mcp` · `npm run antigravity -- hooks` | Tạo cấu hình MCP (CP3) / hook (CP8) cho Antigravity |
 | `npm run cp9 -- ask "câu hỏi"` · `npm run cp9:eval` | RAG mini + đánh giá (CP9) |
 
 Chạy với Claude API thật (tuỳ chọn, tốn phí, xem [Tuần 0](#/p/setup)): CP1 `node run.mjs --prompt prompt.v2.md --out outputs/v2` (trong `cp1-prompt/`), CP4 `npm run cp4 -- --backend claude`, CP9 `npm run cp9 -- ask "…" --backend claude`. CP5–CP8 chỉ chạy offline: mục tiêu là thấy cơ chế (fan-out, evaluator, retry, hook), không phải chất lượng model.

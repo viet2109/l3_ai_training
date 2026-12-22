@@ -144,6 +144,20 @@
       ],
       "answer": [0],
       "explain": "`SubagentStop` chạy khi một subagent sắp kết thúc; hook thoát mã 2 thì subagent phải làm tiếp. Đây là kiểm tra **bằng code**, không phụ thuộc agent chính có nhớ lời dặn hay không."
+    },
+    {
+      "id": "cp8-q12",
+      "tier": "should",
+      "type": "single",
+      "q": "Một hook bảo mật chặn lệnh bằng **mã thoát 2**. Bạn mang nguyên hook đó sang harness khác, nơi mã thoát khác 0 nghĩa là \"hook bị lỗi, bỏ qua\". Điều gì xảy ra với lệnh nguy hiểm?",
+      "options": [
+        "Vẫn bị chặn, vì hook đã phát hiện đúng",
+        "Harness dừng cả phiên làm việc",
+        "Lệnh **vẫn chạy**: harness này fail-open khi hook lỗi",
+        "Model tự nhận ra nguy hiểm và dừng lại"
+      ],
+      "answer": [2],
+      "explain": "Phát hiện đúng chưa đủ, harness còn phải **hiểu câu trả lời**. Đây là khác biệt thật giữa Claude Code (mã 2 = chặn) và Antigravity (phải thoát mã 0 và in `{\"decision\": \"deny\"}`). Đổi harness hoặc nâng phiên bản thì **thử chặn thật** lại một lần."
     }
   ],
   "interview": [

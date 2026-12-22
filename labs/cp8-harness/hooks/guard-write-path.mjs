@@ -11,7 +11,7 @@ const ALLOW_DIRS = ['out', 'src', 'tests', 'docs', 'prompts', 'briefs'];
 const DENY = [
   [/(^|\/)\.env(\.[\w-]+)?$/i, 'file .env chứa secret'],
   [/(^|\/)\.git(\/|$)/i, 'thư mục .git (lịch sử repo)'],
-  [/(^|\/)\.claude(\/|$)/i, 'cấu hình harness (.claude/): agent không được tự sửa quyền hay hook của chính nó'],
+  [/(^|\/)\.(claude|agents|gemini)(\/|$)/i, 'cấu hình harness (.claude/, .agents/, .gemini/): agent không được tự sửa quyền hay hook của chính nó'],
   [/(^|\/)node_modules(\/|$)/i, 'node_modules (thư viện cài sẵn)'],
 ];
 

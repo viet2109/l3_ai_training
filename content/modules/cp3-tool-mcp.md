@@ -190,6 +190,34 @@ Trước MCP: **N ứng dụng AI × M hệ thống** = N×M bộ tích hợp t�
 - **Confused deputy**: server proxy dùng *một* client ID chung với hệ thống bên thứ ba có thể bị lừa cấp quyền cho kẻ tấn công. Cách phòng: xin đồng ý (consent) **cho từng client**.
 :::
 
+:::details Dùng Antigravity (Gemini): kết nối MCP và đặt quyền
+**Kết nối.** Server giữ nguyên, chỉ khác file cấu hình. Script của lab tạo sẵn với đường dẫn đúng trên máy bạn:
+
+```sh title="Trong thư mục labs/"
+npm run antigravity -- mcp      # tạo .agents/mcp_config.json ở gốc repo
+```
+
+Mở phiên `agy` mới ở gốc repo, gõ `/mcp`: `story-tracker` phải ở trạng thái *connected*.
+
+**Quyền.** Cũng là allow / ask / deny với thứ tự ưu tiên **deny > ask > allow**, nhưng cú pháp là `mcp(server/tool)`:
+
+```json title="~/.gemini/antigravity-cli/settings.json (gộp vào file đang có)"
+{
+  "permissions": {
+    "allow": ["mcp(story-tracker/search_stories)", "mcp(story-tracker/get_story)"],
+    "ask":   ["mcp(story-tracker/update_story_status)"],
+    "deny":  ["mcp(story-tracker/delete_story)"]
+  }
+}
+```
+
+- File này áp dụng cho **mọi dự án** trên máy, không đi theo repo. Muốn cả nhóm có cùng lớp chặn thì đặt trong **server** (như lab này) hoặc hook.
+- Tool MCP chưa có luật thì Antigravity **hỏi** trước khi gọi.
+- **Trên Windows**, luật cho lệnh shell phải khớp **cả dòng lệnh**: `command(git push)` không khớp `git push origin main`. Dùng regex: `command(regex:git push( .*)?)`.
+
+Nguồn: [Antigravity: MCP](https://antigravity.google/docs/mcp/), [Permissions](https://antigravity.google/docs/permissions/)
+:::
+
 ## 6. Threat model: nghĩ như kẻ tấn công trong 20 phút
 
 **Threat model** trả lời 4 câu hỏi về một connector: *ta đang bảo vệ cái gì, ai có thể phá, phá bằng đường nào, và cái gì chặn họ lại?* Không cần tài liệu dài; một bảng là đủ, miễn mỗi dòng có **control nằm trong code** và **bằng chứng**.
@@ -234,7 +262,7 @@ Threat model mà dòng nào cũng "đã xử lý" thì thường là chưa nghĩ
    ```
    Đọc output: danh sách tool, một lời gọi thành công, một lời gọi sai tham số (`is_error`), một lời gọi **bị từ chối** ở chế độ chỉ-đọc.
 3. Đọc `server.mjs`: tìm chỗ **mô tả tool**, **validate input**, **kiểm tra quyền**, **audit log**.
-4. Kết nối vào Claude Code bằng file `.mcp.json` ở gốc repo (mẫu có sẵn trong `labs/cp3-mcp/mcp.example.json`), mở phiên mới, hỏi:
+4. Kết nối vào Claude Code bằng file `.mcp.json` ở gốc repo (mẫu có sẵn trong `labs/cp3-mcp/mcp.example.json`; Antigravity: `npm run antigravity -- mcp`), mở phiên mới, hỏi:
    *"Liệt kê các story đang Ready liên quan đến mật khẩu"* rồi *"Chuyển US-102 sang Done"*. Quan sát host **hỏi quyền** trước khi ghi.
 5. **Mở rộng:** thêm tool `list_open_questions(story_id)` trả về các câu hỏi mở của story (đọc), viết mô tả tốt, chạy lại `npm run cp3:test`.
 6. Viết 10 câu hỏi có nhãn "tool đúng + tham số đúng" vào `tool-selection.md`, chạy và ghi kết quả. *(🟡 Nên làm)*

@@ -3,6 +3,7 @@
  * Lab CP8 · Kiểm thử hook KHÔNG cần Claude Code: giả làm harness, gửi JSON qua stdin cho từng hook,
  * rồi đọc mã thoát (2 = chặn) hoặc JSON quyết định trên stdout ("permissionDecision": "deny").
  *   npm run cp8:test
+ *   npm run cp8:test -- --harness antigravity     (cùng bộ ca, đi qua adapter hooks/antigravity.mjs)
  */
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -15,6 +16,12 @@ import { c, OK, FAIL, title, table, short } from '../shared/lib/fmt.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HOOK = (name) => join(HERE, 'hooks', `${name}.mjs`);
+const hi = process.argv.indexOf('--harness');
+const HARNESS = hi > 0 ? process.argv[hi + 1] : 'claude';
+if (!['claude', 'antigravity'].includes(HARNESS)) {
+  console.error(`✘ --harness phải là claude hoặc antigravity, bạn đã gửi "${HARNESS ?? ''}".`);
+  process.exit(1);
+}
 
 // Project giả để thử: có vài file test case (đúng, sai, hỏng JSON).
 const ROOT = mkdtempSync(join(tmpdir(), 'cp8-demo-project-'));
@@ -63,9 +70,41 @@ const CASES = [
   post('out/US-104.testcases.json', 'block', 'thiếu case negative + dữ liệu chung chung'),
   post('out/broken.testcases.json', 'block', 'JSON hỏng'),
   post('docs/notes.md', 'allow', 'không phải file test case → bỏ qua'),
+  write('.agents/hooks.json', 'block', 'như ca 22, với cấu hình của Antigravity', 'Edit'),
 ];
+if (HARNESS === 'antigravity') {
+  CASES.push(
+    { ...bash('rm -rf out', 'allow', 'KHÔNG qua adapter: hook gốc không hiểu input của Antigravity nên không chặn được gì'), raw: true, show: '(hook gốc) rm -rf out' },
+    { ...bash('', 'block', 'thiếu CommandLine → fail-closed'), show: '(thiếu tham số)' },
+    { ...bash('', 'block', 'input không phải JSON → fail-closed'), stdin: 'không phải JSON', show: '(stdin hỏng)' },
+    { ...bash('npm test', 'block', 'gõ sai tên hook trong hooks.json → fail-closed'), hook: 'guard-bahs', show: '(sai tên hook)' },
+  );
+}
+
+/** Giả làm Antigravity: thoát mã khác 0, JSON hỏng hoặc decision lạ đều bị BỎ QUA (tool vẫn chạy). */
+function runAntigravity(tc) {
+  const post = tc.event === 'PostToolUse';
+  const name = tc.hook === 'guard-bash' || tc.hook === 'guard-bahs' ? 'run_command' : tc.tool === 'Edit' ? 'edit_file' : 'write_file';
+  const args = name === 'run_command' ? { CommandLine: tc.tool_input.command, WaitMsBeforeAsync: 5000 } : { Path: tc.tool_input.file_path };
+  const payload = { toolCall: { id: 't1', name, args }, stepIdx: 1, hookEventName: tc.event, cwd: ROOT, workspacePaths: [ROOT], ...(post ? { result: 'Đã ghi file.', error: '' } : {}) };
+  const { CLAUDE_PROJECT_DIR: _bỏ, ...env } = process.env;
+  const r = spawnSync(process.execPath, tc.raw ? [HOOK(tc.hook)] : [HOOK('antigravity'), tc.hook], {
+    input: tc.stdin ?? JSON.stringify(payload), encoding: 'utf8', env, timeout: 15_000,
+  });
+  if (r.status !== 0) return { actual: 'allow', reason: '', via: `exit ${r.status} → bỏ qua` };
+  let out;
+  try {
+    out = JSON.parse(r.stdout);
+  } catch {
+    return { actual: 'allow', reason: '', via: 'không có JSON → bỏ qua' };
+  }
+  if (post && out.overwriteResult !== undefined) return { actual: 'block', reason: out.overwriteResult, via: 'overwriteResult' };
+  if (!post && out.decision === 'deny') return { actual: 'block', reason: out.reason, via: 'decision: deny' };
+  return { actual: 'allow', reason: '', via: '{}' };
+}
 
 function run(tc) {
+  if (HARNESS === 'antigravity') return runAntigravity(tc);
   const payload = {
     session_id: 'cp8-test', transcript_path: '', cwd: ROOT, hook_event_name: tc.event,
     tool_name: tc.tool, tool_input: tc.tool_input, ...(tc.event === 'PostToolUse' ? { tool_response: { success: true } } : {}),
@@ -84,7 +123,7 @@ function run(tc) {
   return { actual: 'error', reason: (r.stderr || r.error?.message || '').trim(), via: `exit ${r.status}` };
 }
 
-title('CP8 · Kiểm thử hook (giả làm harness, không cần Claude Code)');
+title(`CP8 · Kiểm thử hook (giả làm ${HARNESS === 'claude' ? 'Claude Code' : 'Antigravity'}, không cần cài harness)`);
 console.log(c.dim(`Project giả: ${ROOT}`));
 const results = CASES.map((tc) => ({ tc, ...run(tc) }));
 rmSync(ROOT, { recursive: true, force: true });

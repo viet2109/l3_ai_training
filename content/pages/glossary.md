@@ -38,6 +38,7 @@ Giải thích ngắn gọn, kèm checkpoint để đọc kỹ hơn. Gõ `/` đ�
 | **Token passthrough** | Chuyển thẳng token của client sang API phía sau: bị cấm | [CP3](#/m/cp3) |
 | **Confused deputy** | Thành phần có quyền bị lừa dùng quyền đó cho kẻ khác | [CP3](#/m/cp3) |
 | **Least privilege** | Chỉ cấp quyền tối thiểu cần thiết | [CP3](#/m/cp3) |
+| **Fail-open / fail-closed** | Lớp kiểm tra bị lỗi thì cho qua / thì chặn. Kiểm tra bảo mật phải fail-closed | [CP8](#/m/cp8) |
 | **Threat model** | Bảng: bảo vệ gì, ai tấn công bằng đường nào, control ở đâu, bằng chứng gì | [CP3](#/m/cp3) |
 
 ## Agent
