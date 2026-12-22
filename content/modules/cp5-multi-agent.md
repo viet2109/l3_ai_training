@@ -145,6 +145,17 @@ Khi hai worker kết luận trái ngược, tổng hợp kiểu "có thể là 2
 
 *Số liệu minh hoạ.* Kết luận phải dựa trên **số đo của chính bạn**: nếu chất lượng không tăng tương xứng thì quay về một agent.
 
+:::details 🟢 Mở rộng: A2A, khi agent của hai hệ thống nói chuyện với nhau
+Subagent và worktree là chuyện **trong một hệ thống** của bạn. **A2A (Agent2Agent)** là giao thức mở cho agent của **các hệ thống khác nhau** (khác team, khác nhà cung cấp) giao việc cho nhau.
+
+- **MCP nối dọc**: agent ↔ tool, dữ liệu. **A2A nối ngang**: agent ↔ agent. Hai giao thức bổ sung cho nhau.
+- **Agent Card**: file mô tả agent làm được gì, gọi ở đâu, xác thực thế nào. Vai trò giống `description` của skill.
+- **Task có vòng đời**: *submitted → working →* một trạng thái kết thúc (*completed, failed, canceled, rejected*). Giữa chừng có thể dừng ở *input-required* (cần thêm thông tin) hoặc *auth-required*.
+- Task đã kết thúc thì **không chạy lại**; làm tiếp là tạo task mới tham chiếu task cũ.
+
+Mọi điều ở CP5 vẫn áp dụng: brief rõ, ngân sách, bằng chứng, giới hạn độ sâu. Khác biệt lớn nhất là **ranh giới tin cậy**: output của agent bên ngoài là dữ liệu không tin cậy. Với mock project, chỉ cần biết A2A giải quyết bài toán gì.
+:::
+
 ## Lỗi thường gặp
 
 | ❌ Anti-pattern | ✅ Cách đúng |

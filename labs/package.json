@@ -14,9 +14,12 @@
     "cp3:test": "node cp3-mcp/test-client.mjs",
     "cp4": "node cp4-agent/agent.mjs",
     "cp4:all": "node cp4-agent/agent.mjs --all",
+    "cp4:eval": "node cp4-agent/eval.mjs",
     "cp5": "node cp5-multi-agent/run.mjs",
     "cp6": "node cp6-orchestrator/orchestrator.mjs",
     "cp7": "node cp7-workflow/workflow.mjs",
+    "cp7:compare": "node cp7-workflow/compare.mjs",
+    "cp7:cost": "node cp7-workflow/cost-report.mjs",
     "cp8:test": "node cp8-harness/test-hooks.mjs",
     "cp9": "node cp9-rag/rag.mjs",
     "cp9:eval": "node cp9-rag/rag.mjs eval"

@@ -9,5 +9,6 @@
   "step_timeout_s": 20,
   "run_timeout_s": 300,
   "confidence": { "high": 0.8, "low": 0.5 },
-  "price_usd_per_mtok": { "input": 4, "output": 20 }
+  "price_usd_per_mtok": { "input": 4, "output": 20 },
+  "slo": { "cost_usd_per_done": 0.05, "latency_p95_s": 12, "done_rate_min": 0.6 }
 }

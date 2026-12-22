@@ -93,6 +93,26 @@ const wait = retryAfterHeader ? Number(retryAfterHeader) * 1000 : delay;        
 
 **Jitter** (ngẫu nhiên hoá thời gian chờ) tránh việc 100 worker cùng retry vào đúng một thời điểm rồi lại cùng quá tải.
 
+### Retry budget và giới hạn độ sâu
+
+Giới hạn "mỗi lời gọi tối đa 3 lần" vẫn chưa đủ: 5 worker × 3 tầng cùng retry có thể nhân số lời gọi lên nhiều lần đúng lúc hệ thống đang quá tải. Hai phanh dùng chung cho cả lần chạy:
+
+```js title="Ngân sách dùng chung + chặn tự sinh"
+const budget = { calls: 100, retries: 15 };                  // retry ≤ ~15% số lời gọi dự kiến
+function spendRetry() {
+  if (budget.retries-- <= 0) throw new Stop('retry_budget_exhausted'); // trả best-so-far + trạng thái
+}
+function delegate(task, { depth }) {
+  if (depth >= 2) throw new Stop('max_depth');               // orchestrator → worker, không sâu hơn
+  if (task.role === 'orchestrator') throw new Stop('no_self_spawn'); // không tự sinh ra chính nó
+  return runWorker(task, { depth: depth + 1 });
+}
+```
+
+- **Một chủ retry cho mỗi đường gọi**: SDK đã tự retry thì worker không retry thêm. Chọn một tầng, ghi rõ trong README.
+- **Back-pressure**: hàng đợi đầy hoặc gặp nhiều 429 thì **giảm số worker chạy đồng thời**, đừng nhận thêm việc.
+- **Tự sinh**: orchestrator được phép tạo orchestrator khác thì một lỗi lập kế hoạch nhỏ thành bùng nổ chi phí. Chặn bằng code, không chặn bằng lời dặn.
+
 ### Circuit breaker
 
 ![Circuit breaker: closed, open, half-open](assets/img/circuit-breaker.svg "Worker hỏng liên tục → mở mạch, ngừng gọi; sau một lúc thử lại 1 lần (half-open)")

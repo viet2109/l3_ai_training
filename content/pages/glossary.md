@@ -38,6 +38,7 @@ Giải thích ngắn gọn, kèm checkpoint để đọc kỹ hơn. Gõ `/` đ�
 | **Token passthrough** | Chuyển thẳng token của client sang API phía sau: bị cấm | [CP3](#/m/cp3) |
 | **Confused deputy** | Thành phần có quyền bị lừa dùng quyền đó cho kẻ khác | [CP3](#/m/cp3) |
 | **Least privilege** | Chỉ cấp quyền tối thiểu cần thiết | [CP3](#/m/cp3) |
+| **Threat model** | Bảng: bảo vệ gì, ai tấn công bằng đường nào, control ở đâu, bằng chứng gì | [CP3](#/m/cp3) |
 
 ## Agent
 
@@ -53,6 +54,9 @@ Giải thích ngắn gọn, kèm checkpoint để đọc kỹ hơn. Gõ `/` đ�
 | **Hook** | Code chạy tự động tại sự kiện (PreToolUse, PostToolUse, Stop…), không phụ thuộc model | [CP4](#/m/cp4) · [CP8](#/m/cp8) |
 | **Subagent** | Agent con với ngữ cảnh, prompt, tool riêng; trả về bản tóm tắt | [CP4](#/m/cp4) |
 | **pass@k / pass^k** | Thành công ít nhất 1 lần / cả k lần trong k lần thử | [CP4](#/m/cp4) |
+| **Task / trial / outcome** | Đề bài / một lần chạy / trạng thái cuối trong môi trường (không phải lời model) | [CP4](#/m/cp4) |
+| **Grader** | Thứ chấm kết quả: code, model (LLM-as-judge) hoặc người | [CP4](#/m/cp4) |
+| **Capability / regression eval** | "Làm được việc khó này chưa?" / "Còn làm được việc cũ không?" | [CP4](#/m/cp4) |
 | **Trace** | Nhật ký có cấu trúc của mọi model call, tool call, quyết định, giới hạn | [CP4](#/m/cp4) |
 | **Failure taxonomy** | Phân loại lỗi agent: lặp, bịa tool, bịa sự thật, xong sớm, bị từ chối quyền, hết ngân sách, injection | [CP4](#/m/cp4) |
 
@@ -66,6 +70,7 @@ Giải thích ngắn gọn, kèm checkpoint để đọc kỹ hơn. Gõ `/` đ�
 | **Integration owner** | Một người chịu trách nhiệm hợp nhất kết quả | [CP5](#/m/cp5) |
 | **Textual / semantic / factual conflict** | Xung đột văn bản / hành vi / kết luận | [CP5](#/m/cp5) |
 | **Fan-out / depth cap** | Giới hạn số worker / số tầng giao việc | [CP5](#/m/cp5) |
+| **A2A** | Giao thức mở để agent của các hệ thống khác nhau giao việc cho nhau | [CP5](#/m/cp5) |
 | **Prompt chaining** | Chuỗi bước cố định có cổng kiểm tra | [CP6](#/m/cp6) |
 | **Routing** | Phân loại input → nhánh chuyên biệt | [CP6](#/m/cp6) |
 | **Sectioning / voting** | Song song các phần khác nhau / cùng việc nhiều lần rồi lấy đa số | [CP6](#/m/cp6) |
@@ -73,6 +78,7 @@ Giải thích ngắn gọn, kèm checkpoint để đọc kỹ hơn. Gõ `/` đ�
 | **Evaluator-optimizer** | Tạo → chấm theo rubric → sửa, có giới hạn vòng | [CP6](#/m/cp6) |
 | **Backoff + jitter** | Chờ tăng dần + ngẫu nhiên hoá trước khi retry | [CP6](#/m/cp6) |
 | **Idempotency key** | Khoá giúp một thao tác lặp lại không gây tác dụng phụ lần hai | [CP6](#/m/cp6) |
+| **Retry budget** | Tổng số lần retry cho cả lần chạy (≤ 10–20% số lời gọi) | [CP6](#/m/cp6) |
 | **Circuit breaker** | Closed → open (ngừng gọi) → half-open (thử lại) khi một thành phần hỏng liên tục | [CP6](#/m/cp6) |
 | **Best-so-far** | Bản tốt nhất hiện có, trả về khi hết ngân sách/hết vòng | [CP6](#/m/cp6) |
 
@@ -87,6 +93,8 @@ Giải thích ngắn gọn, kèm checkpoint để đọc kỹ hơn. Gõ `/` đ�
 | **Kill switch** | Công tắc tắt AI ngay lập tức, chuyển sang xử lý thủ công | [CP7](#/m/cp7) |
 | **Model pinning** | Cố định model ID; đổi model phải qua review + eval | [CP7](#/m/cp7) |
 | **NFR** | Yêu cầu phi chức năng: độ trễ, chi phí/việc, tính sẵn sàng, nơi lưu dữ liệu | [CP7](#/m/cp7) |
+| **SLO** | Mục tiêu đo được cho một chỉ số, ví dụ p95 ≤ 12 giây | [CP7](#/m/cp7) |
+| **p95** | Mức mà 95% số việc nhanh hơn hoặc bằng | [CP7](#/m/cp7) |
 | **Runbook** | Tài liệu xử lý sự cố: triệu chứng → nguyên nhân → cách xử lý | [CP7](#/m/cp7) |
 | **Drift** | Chất lượng giảm dần do dữ liệu/ngữ cảnh/model thay đổi | [CP7](#/m/cp7) |
 | **Prompt caching** | Tái dùng phần đầu prompt giống nhau giữa các lần gọi để rẻ và nhanh hơn | [CP7](#/m/cp7) |
@@ -117,6 +125,8 @@ Giải thích ngắn gọn, kèm checkpoint để đọc kỹ hơn. Gõ `/` đ�
 | **Top-k** | Số chunk trả về cho mỗi câu hỏi | [CP9](#/m/cp9) |
 | **Grounding / citation** | Trả lời chỉ dựa trên chunk và ghi nguồn | [CP9](#/m/cp9) |
 | **Abstain** | Trả lời "không tìm thấy" thay vì đoán | [CP9](#/m/cp9) |
+| **Answer relevance** | Câu trả lời có đúng điều được hỏi không | [CP9](#/m/cp9) |
+| **Small-to-big / GraphRAG** | Tìm bằng chunk nhỏ, đưa đoạn cha lớn / truy xuất theo đồ thị thực thể | [CP9](#/m/cp9) |
 | **recall@k / precision@k / MRR** | Chỉ số đo chất lượng truy xuất | [CP9](#/m/cp9) |
 | **Faithfulness** | Mức độ câu trả lời trung thành với tài liệu truy xuất được | [CP9](#/m/cp9) |
 | **Classic / agentic RAG** | Code luôn truy xuất 1 lần / agent gọi tool search khi cần | [CP9](#/m/cp9) |

@@ -184,6 +184,48 @@ Quy trình **phát triển skill dựa trên đánh giá**: chạy tác vụ **k
 
 > **Skill nhỏ nhất mà thắng được baseline là skill tốt nhất.** Mỗi dòng thừa trong SKILL.md đều tốn token và làm loãng chỉ dẫn quan trọng.
 
+## 7. Vòng đời skill: quản lý như code
+
+Skill dùng cho một mình bạn thì để đâu cũng được. Skill **cả team dùng** là tài sản chung: cần biết ai chịu trách nhiệm, bản nào đang chạy, bản mới có tốt hơn không.
+
+| Giai đoạn | Cần có |
+|---|---|
+| **Tạo** | Owner và version trong `metadata`; lý do tồn tại: skill thắng baseline trên input nào |
+| **Sửa** | Pull request + review; chạy lại trigger test và so baseline; ghi changelog |
+| **Phát hành** | Tăng version, **đính kèm kết quả eval** của bản đó |
+| **Ngừng dùng** | Thông báo bản thay thế, thời hạn, rồi xoá. Hai skill na ná nhau cùng tồn tại sẽ **tranh nhau kích hoạt** |
+
+```markdown title="CHANGELOG.md của skill"
+## 1.3.0 (2027-01-05)
+- Description thêm cụm "rà soát test case". Trigger test: precision 0,83 → 0,95; recall 0,90 → 0,90 (20 câu)
+## 1.2.0 (2026-12-28)
+- Thêm validate_cases.mjs, vòng sửa tối đa 3 lần. Bản 1.1 ngừng dùng từ 15/01
+```
+
+**Chia sẻ thế nào?** Trong một repo: commit vào `.claude/skills/`. Nhiều repo hoặc cả phòng: đóng gói **plugin** (skill + command + hook + cấu hình MCP) và phát hành qua marketplace.
+
+### Rà soát skill lấy từ bên ngoài (supply chain)
+
+Cài một skill cũng giống cài một phần mềm. Trước khi dùng, đi qua 5 câu hỏi:
+
+1. **Nguồn** là ai, có lịch sử commit và owner không?
+2. **SKILL.md** có chỉ dẫn lạ không (đọc file ngoài phạm vi, gửi dữ liệu đi đâu đó, "đừng báo cho người dùng")?
+3. **Script** có gọi mạng, đọc biến môi trường, xoá file hay chạy lệnh tải về không?
+4. **Dependency** có pin version không, có gói tên lạ na ná gói nổi tiếng không?
+5. **Quyền** xin trong `allowed-tools` có rộng hơn việc nó làm không?
+
+Đạt cả 5 thì **ghim đúng commit đã review**; bản cập nhật sau phải review lại phần thay đổi.
+
+:::details 🟢 Mở rộng: cùng một skill, ba môi trường chạy
+| Môi trường | Skill nằm ở đâu | Điều dễ vấp |
+|---|---|---|
+| **Claude Code** | `~/.claude/skills/`, `.claude/skills/`, plugin | Chạy trên máy bạn, có mạng như mọi chương trình khác |
+| **Claude API** | Tải lên qua Skills API, khai báo trong `container.skills` | Chạy trong container của tool code execution: **không có mạng, không cài thêm gói** lúc chạy |
+| **Ứng dụng Claude** | Tải lên trong phần cài đặt | Quyền mạng tuỳ cài đặt của người dùng/quản trị |
+
+Skill tải lên một nơi **không tự đồng bộ** sang nơi khác. Skill cần gọi API ngoài sẽ hỏng khi chuyển từ Claude Code sang Claude API. Nguồn: [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview).
+:::
+
 ## Lỗi thường gặp
 
 | ❌ Anti-pattern | ✅ Cách đúng |

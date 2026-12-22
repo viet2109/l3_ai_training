@@ -59,9 +59,12 @@ const LABS = [
   { name: 'CP2 · lint skill', args: ['cp2-skill/check-skill.mjs', 'cp2-skill/testcase-writer'] },
   { name: 'CP3 · MCP client ↔ server', args: ['cp3-mcp/test-client.mjs'] },
   { name: 'CP4 · agent loop (7 kịch bản)', args: ['cp4-agent/agent.mjs', '--all'], todo: 'chưa làm TODO detectOscillation', todoNote: 'bài tập CP4 Phần B: detectOscillation chưa làm (bình thường nếu chưa tới CP4)' },
+  { name: 'CP4 · eval pass@k / pass^k', args: ['cp4-agent/eval.mjs', '--k', '2'] },
   { name: 'CP5 · multi-agent', args: ['cp5-multi-agent/run.mjs'] },
   { name: 'CP6 · orchestrator + evaluator', args: ['cp6-orchestrator/orchestrator.mjs', '--story', 'US-102'] },
   { name: 'CP7 · workflow production', args: ['cp7-workflow/workflow.mjs', '--only', 'US-102'] },
+  { name: 'CP7 · so sánh kiểu workflow', args: ['cp7-workflow/compare.mjs', '--trials', '5'] },
+  { name: 'CP7 · báo cáo chi phí', args: ['cp7-workflow/cost-report.mjs'] },
   { name: 'CP8 · hook test', args: ['cp8-harness/test-hooks.mjs'] },
   { name: 'CP9 · RAG eval', args: ['cp9-rag/rag.mjs', 'eval'] },
 ];

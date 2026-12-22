@@ -111,8 +111,29 @@ process.exit(0);
 ```
 
 :::warn Hook mạnh vì nó luôn chạy, nên cũng phải cẩn thận
-Hook chạy với **quyền của bạn** mỗi khi sự kiện xảy ra. Review hook như review code, giữ hook **nhanh** (chạy mỗi lần gọi tool) và **tất định**. Kiểm tra trong phiên bản Claude Code bạn dùng: hook có áp dụng cho **subagent** không.
+Hook chạy với **quyền của bạn** mỗi khi sự kiện xảy ra. Review hook như review code, giữ hook **nhanh** (chạy mỗi lần gọi tool) và **tất định**.
 :::
+
+### Hook có áp dụng cho subagent không?
+
+Có, theo tài liệu Claude Code: hook khai báo trong **settings** cũng chạy khi **subagent** gọi tool, và JSON gửi vào hook có thêm `agent_id`, `agent_type` để biết ai đang gọi. Ngoài ra:
+
+- **`SubagentStop`** chạy khi một subagent kết thúc. Thoát mã 2 thì subagent phải làm tiếp: hợp để kiểm tra "đã trả đúng định dạng, có bằng chứng chưa".
+- Hook khai báo trong **frontmatter của subagent** chỉ chạy khi subagent đó hoạt động.
+
+Đừng tin tài liệu suông: **thử một lần** trong phiên bản bạn dùng. Giao subagent chạy một lệnh bị cấm và xem hook có chặn không.
+
+### Sandbox: lớp phòng thủ cuối
+
+Quyền và hook quyết định lệnh nào **được chạy**. **Sandbox** giới hạn lệnh đã chạy thì **chạm được tới đâu**: chỉ ghi trong thư mục dự án, chỉ kết nối tới địa chỉ cho phép.
+
+| Lớp | Chặn | Bỏ sót |
+|---|---|---|
+| **Permissions** | Lệnh khớp mẫu cấm | Lệnh viết khác đi, ví dụ gọi qua script |
+| **Hook** | Mẫu nguy hiểm bạn nghĩ ra trước | Mẫu bạn chưa nghĩ tới |
+| **Sandbox** | Ghi ngoài thư mục, kết nối lạ, **bất kể lệnh viết thế nào** | Việc xấu **trong** phạm vi cho phép; đọc file nhạy cảm nếu chưa cấm |
+
+Trong Claude Code, bật bằng `/sandbox` (macOS, Linux, WSL2; Windows thuần thì chạy trong WSL2). Tài liệu nói rõ đây **không phải ranh giới bảo mật tuyệt đối**: hook và MCP server local chạy **ngoài** sandbox, và lệnh có thể được xin chạy ngoài sandbox. Cần cách ly thật thì dùng container hoặc máy ảo.
 
 ## 4. Harness có sẵn hay tự viết?
 

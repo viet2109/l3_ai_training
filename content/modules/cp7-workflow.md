@@ -125,6 +125,50 @@ Bộ phân loại có thể là **model nhỏ/rẻ** hoặc **luật đơn giả
 - Rollback: git revert commit prompt/config, chạy lại eval trước khi dùng
 ```
 
+### SLO: con số để biết "ổn" hay "không ổn"
+
+**SLO** (service level objective) = mục tiêu đo được cho một chỉ số. Không có SLO thì báo cáo chi phí chỉ là một dãy số. Mock project cần 2–3 SLO là đủ:
+
+| Chỉ số | Cách tính | SLO mẫu |
+|---|---|---|
+| **Chi phí / việc xong** | **Tổng tiền, kể cả việc hỏng** ÷ số việc xong | ≤ $0,05 |
+| **Độ trễ p95** | 95% số việc nhanh hơn mức này | ≤ 12 giây |
+| **Tỉ lệ tự xử lý xong** | Việc xong ÷ tổng số việc | ≥ 60% |
+
+Dùng **p95** thay cho trung bình, vì trung bình che mất nhóm người dùng phải chờ lâu nhất.
+
+## 6. Vận hành lâu dài: secret, drift, phản hồi
+
+**Secret.** Key nằm trong biến môi trường hoặc kho bí mật, **không** trong code, prompt, log hay trace.
+
+- `.env` có trong `.gitignore`, kèm `.env.example` chỉ ghi **tên** biến.
+- Mỗi môi trường một key riêng, quyền tối thiểu, đặt hạn mức chi tiêu.
+- Lỡ commit key: **thu hồi key trước**, dọn lịch sử git sau. Xoá dòng đó trong commit mới là chưa đủ.
+
+**Drift** = chất lượng giảm dần dù **không ai sửa gì**. Nguồn thường gặp: loại input đổi, tài liệu tham chiếu cũ đi, nền tảng thay đổi. Phát hiện bằng ba tín hiệu rẻ tiền:
+
+| Tín hiệu | Báo động khi |
+|---|---|
+| Tỉ lệ vào human queue / DLQ | Tăng rõ so với trung bình 2 tuần trước |
+| Tỉ lệ output qua gate ngay lần đầu | Giảm |
+| Bộ eval cố định chạy lại hằng tuần | Tụt dưới ngưỡng phát hành |
+
+**Vòng phản hồi.** Lấy mẫu 5–10 output mỗi tuần cho người chấm (kể cả output "đạt"), và cho người dùng một cách báo sai thật nhanh: 👍/👎 kèm một dòng lý do. Mỗi ca sai **thành một ca eval**; nếu không, phản hồi chỉ là lời than phiền.
+
+:::details 🟢 Mở rộng: production readiness review (mẫu 1 trang)
+| Hạng mục | Câu hỏi chốt | Bằng chứng |
+|---|---|---|
+| Eval suite | Bộ eval nào chặn phát hành? Ngưỡng bao nhiêu? | Kết quả lần chạy gần nhất |
+| SLO | Đạt chi phí, độ trễ, tỉ lệ xong chưa? | `npm run cp7:cost` |
+| Monitoring | Ai nhận cảnh báo, trong bao lâu? | Danh sách tín hiệu + ngưỡng |
+| Runbook | Người khác xử lý được sự cố khi bạn nghỉ không? | Mục "Vận hành" |
+| Kill switch + rollback | Đã **thử** chưa, mất mấy phút? | Ảnh lần thử |
+| Phiên bản | Model và prompt có pin không? | `config.json` |
+| Bảo mật | Threat model, test injection, secret | [CP3](#/m/cp3), [CP1](#/m/cp1) |
+
+**Replay:** chạy lại item trong DLQ là việc **thủ công** và phải **idempotent**: chạy hai lần không tạo hai ticket, không gửi hai email.
+:::
+
 ## Lỗi thường gặp
 
 | ❌ Anti-pattern | ✅ Cách đúng |
@@ -156,13 +200,24 @@ Bộ phân loại có thể là **model nhỏ/rẻ** hoặc **luật đơn giả
 6. Cài đặt tối thiểu: **2 gate** bằng code, **1 nhánh escalate**, **kill switch** bằng biến môi trường, **model ID pin** trong config.
 7. Viết mục **"Vận hành"** trong README theo mẫu ở mục 5.
 
+**Phần C: song song hay evaluator? (15')** *(🟡 Nên làm)*
+8. Chạy `npm run cp7:compare`: cùng 5 story, 3 kiểu workflow (**single**, **sectioning**, **evaluator**). Đọc cột *Qua gate*, *Chi phí/story ĐẠT*, *Độ trễ*.
+9. Chạy lại với model "giỏi hơn": `npm run cp7:compare -- --miss-single 0.05`. Kiểu nào không còn đáng tiền? Vì sao?
+10. Điền `workflow-choice.md` cho mock project: chọn kiểu nào, đánh đổi gì, **đo bằng gì** để đổi quyết định.
+
+**Phần D: báo cáo chi phí (10')** *(🟡 Nên làm)*
+11. Chạy `npm run cp7` rồi `npm run cp7:cost`. Bao nhiêu % tiền đi vào story **không** xong? So với SLO trong `config.json`.
+12. Lập bảng tương tự cho mock project (≥ 5 việc): token, chi phí, thời gian, kết quả. Đặt 2 SLO vào mục "Vận hành".
+
 **Definition of Done**
 - [ ] Giải thích được vì sao mỗi story trong lab kết thúc ở trạng thái đó (done / human / DLQ)
 - [ ] Workflow của project có ≥ 2 gate bằng code + 1 nhánh escalate
 - [ ] Kill switch hoạt động (demo được) + model ID được pin
 - [ ] README có mục "Vận hành": owner, kill switch, sự cố thường gặp, rollback
+- [ ] *(🟡)* `workflow-choice.md` có số đo chất lượng so với chi phí và điều kiện đổi quyết định
+- [ ] *(🟡)* Có bảng chi phí mỗi việc của project (tính cả việc hỏng) + 2 SLO
 
-**Evidence nộp mentor:** sơ đồ workflow + ảnh chạy có gate chặn + ảnh kill switch + link mục "Vận hành".
+**Evidence nộp mentor:** sơ đồ workflow + ảnh chạy có gate chặn + ảnh kill switch + link mục "Vận hành" (+ `workflow-choice.md`, bảng chi phí nếu có).
 :::
 
 ## Áp dụng vào mock project
@@ -191,4 +246,4 @@ Bộ phân loại có thể là **model nhỏ/rẻ** hoặc **luật đơn giả
 
 - Roadmap chính thức: [7 · Workflow](https://roadmap-knowledge-flow.vercel.app/#roadmap-m7), [Evaluation gateway standard](https://roadmap-knowledge-flow.vercel.app/#roadmap-x1)
 - Anthropic: [Building effective agents: phần Workflows](https://www.anthropic.com/engineering/building-effective-agents), [Prompt caching](https://docs.claude.com/en/docs/build-with-claude/prompt-caching)
-- Google SRE Book: [Handling Overload](https://sre.google/sre-book/handling-overload/), [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)
+- Google SRE Book: [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/), [Handling Overload](https://sre.google/sre-book/handling-overload/), [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)

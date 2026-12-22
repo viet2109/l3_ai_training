@@ -154,6 +154,20 @@
       ],
       "answer": [1],
       "explain": "Cả hai đều là đa agent, nhưng **ai điều phối** và **cách cách ly** khác nhau. Subagent hợp việc đọc/nghiên cứu cách ly ngữ cảnh; nhiều phiên trên worktree hợp việc sửa code lớn, độc lập, cần merge có kiểm soát."
+    },
+    {
+      "id": "cp5-q12",
+      "tier": "could",
+      "type": "single",
+      "q": "**A2A** và **MCP** khác nhau thế nào?",
+      "options": [
+        "A2A là phiên bản mới thay thế MCP",
+        "MCP nối agent với tool và dữ liệu; A2A nối agent với agent của hệ thống khác",
+        "MCP chỉ chạy local, A2A chỉ chạy trên cloud",
+        "Hai tên gọi của cùng một giao thức"
+      ],
+      "answer": [1],
+      "explain": "Hai giao thức **bổ sung** cho nhau: MCP nối dọc (agent ↔ tool, dữ liệu), A2A nối ngang (agent ↔ agent). Output của agent bên ngoài vẫn là **dữ liệu không tin cậy**."
     }
   ],
   "interview": [

@@ -155,6 +155,20 @@
       ],
       "answer": [0],
       "explain": "**Contextual retrieval** (contextual chunk enrichment) thêm ngữ cảnh tài liệu vào từng chunk trước khi tạo embedding/BM25, giúp cả tìm kiếm lẫn trích dẫn chính xác hơn."
+    },
+    {
+      "id": "cp9-q12",
+      "tier": "could",
+      "type": "single",
+      "q": "Eval cho thấy chunk đúng thường **được tìm thấy**, nhưng câu trả lời thiếu ý vì chunk quá ngắn. Thử kỹ thuật nào trước?",
+      "options": [
+        "GraphRAG",
+        "Tăng ngưỡng abstain",
+        "**Small-to-big**: tìm bằng chunk nhỏ, đưa cho model đoạn cha lớn hơn",
+        "Chuyển sang model lớn hơn"
+      ],
+      "answer": [2],
+      "explain": "Triệu chứng \"tìm trúng nhưng thiếu ngữ cảnh\" khớp với **small-to-big**. GraphRAG dành cho câu hỏi nối nhiều tài liệu và tốn kém hơn nhiều. Chọn kỹ thuật theo **triệu chứng trong eval**, không theo độ mới."
     }
   ],
   "interview": [

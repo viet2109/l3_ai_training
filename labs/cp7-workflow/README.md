@@ -14,6 +14,9 @@ Mỗi bước: **retry riêng** (chỉ lỗi tạm thời, tối đa 3, backoff 
 | `prompts/*.v3.md` | Prompt của từng nhánh (ui, api, bug, generic). Phiên bản + mã băm được ghi vào `runs.jsonl` |
 | `fake-model.mjs` | Model giả lập: lấy case từ fixtures, `--flaky` gây lỗi tạm thời, US-110 cố ý trích AC không tồn tại |
 | `out/` | `report.md`, `human-queue.jsonl`, `dead-letter.jsonl`, `runs.jsonl` (ghi nối qua các lần chạy), `cases/*.testcases.json` |
+| `compare.mjs` | So sánh 3 kiểu workflow (single / sectioning / evaluator): chất lượng, chi phí, độ trễ |
+| `cost-report.mjs` | Đọc `out/runs.jsonl` → chi phí mỗi việc xong, p50/p95, so với `slo` trong `config.json` |
+| `workflow-choice.md` | Mẫu ghi quyết định bạn điền (🟡) |
 
 ## Phần A: chạy và quan sát
 
@@ -45,6 +48,18 @@ Với `--flaky 0.5` (seed mặc định): US-102 thành công ở lần 2, US-10
 - `npm run cp7 -- --only US-110`: chạy lại thủ công một item trong DLQ (đúng lệnh ghi trong `dead-letter.jsonl`).
 - Sửa `config.json`: `"model": "claude-opus-latest"` → workflow **từ chối chạy** (model chưa pin). Nhớ sửa lại.
 - Sửa `confidence.high` từ 0,8 thành 0,7 → US-107 đi nhánh chuyên biệt `ui`. Hợp lý không? Cần đo gì trước khi đổi?
+
+## Phần C và D: chất lượng so với chi phí (🟡)
+
+```sh
+npm run cp7:compare                          # 3 kiểu workflow trên cùng 5 story
+npm run cp7:compare -- --miss-single 0.05    # giả sử model ít sót hơn: song song còn đáng không?
+npm run cp7 && npm run cp7:cost              # báo cáo chi phí của lần chạy gần nhất
+npm run cp7:cost -- --per-day 50             # ước lượng chi phí tháng
+```
+
+- `compare.mjs` dùng **giả định** về tỉ lệ sót case (in ra cuối bảng). Mục đích là tập cách ra quyết định; với project thật, thay giả định bằng số đo trên eval set của bạn.
+- `report.md` ghi chi phí trung bình của **riêng các story xong**; `cp7:cost` chia **tổng tiền, kể cả story vào DLQ**, cho số story xong. Con số thứ hai mới là chi phí thật để có một kết quả dùng được.
 
 ## Phần B (mock project)
 

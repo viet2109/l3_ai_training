@@ -35,6 +35,7 @@ Agent tốt cũng vậy. Nhưng **những phanh đó phải nằm trong code**, 
 - [ ] 🛠️ **Hook**: PreToolUse chặn lệnh nguy hiểm; Stop hook chỉ cho kết thúc khi test pass. `A06`
 - [ ] 🛠️ **Subagent**: định nghĩa trong `.claude/agents/*.md` (name, description, tools, model), giao việc nặng ngữ cảnh, nhận **bản tóm tắt**. `A07`
 - [ ] 📖 **Eval agent**: task, trial, grader (code / model / người); **pass@k** khác **pass^k**; capability vs regression. `A03`
+- [ ] 🛠️ Chạy agent **nhiều lần trên nhiều task**, chấm bằng code, báo cáo pass@k và pass^k. `A03`
 - [ ] 📖 **Phân loại lỗi agent**: lặp/không tiến triển, bịa tool/tham số, bịa sự thật, chọn sai tool, xong sớm, bị từ chối quyền, hết ngân sách, injection. `A08`
 - [ ] 📖 **Retry theo tầng**: API (tối đa 3) / tool (tối đa 2, chỉ thao tác idempotent) / task (tối đa 1, đổi kế hoạch); **không chồng retry** giữa các tầng.
 - [ ] 📖 **Tool belt tối thiểu**, mặc định chỉ đọc; tách **plan mode** khỏi chế độ thực thi cho việc rủi ro. `A04`
@@ -151,6 +152,16 @@ Sinh test case cho 10 story của sprint 12 → out/*.json, validator pass 100%.
 - Không tự đoán số lần khoá tài khoản; hỏi PO (xem US-105.questions.md)
 ```
 
+### Bộ nhớ ngắn hạn và dài hạn
+
+| | **Trong ngữ cảnh** | **Trạng thái của việc đang làm** | **Bộ nhớ dài hạn** |
+|---|---|---|---|
+| Sống bao lâu | Tới khi compact hoặc hết phiên | Tới khi xong việc | Qua nhiều việc, nhiều tuần |
+| Ví dụ | File vừa đọc, kết quả tool | `progress.md`, git commit | `CLAUDE.md`, thư mục memory, bảng dữ liệu |
+| Lưu gì | Thứ cần cho bước này | Đã xong gì, tiếp theo là gì | **Sự thật bền vững**: quy ước, quyết định, sở thích |
+
+Ba quy tắc cho bộ nhớ dài hạn: **ghi ít** (chỉ điều phiên sau thật sự cần), **ghi nguồn và ngày** để biết lúc nào lỗi thời, và **không ghi secret hay nội dung không tin cậy**. Một câu injection lọt vào bộ nhớ sẽ tác động lên **mọi phiên sau đó**.
+
 ## 5. Tool belt, quyền và hook
 
 **Tool belt tối thiểu:** agent điều tra lỗi CI chỉ cần **đọc repo**, một shell **giới hạn vào lệnh chạy test**, và một tool **comment Jira**. Không cần quyền push, không cần quyền xoá.
@@ -207,6 +218,26 @@ Không bịa chi tiết không có trong tài liệu.
 
 pass@k phù hợp khi có người chọn kết quả tốt nhất (ví dụ sinh 3 phương án). Với agent chạy tự động cho người dùng, **pass^k** mới phản ánh độ tin cậy: người dùng gặp **mọi** lần chạy, không chỉ lần tốt nhất.
 
+### Năm từ cần dùng đúng khi nói về eval
+
+| Từ | Nghĩa | Trong lab |
+|---|---|---|
+| **Task** | Một đề bài có tiêu chí đạt rõ ràng | Một story |
+| **Trial** | Một lần chạy của task | Một lần `runAgent()` |
+| **Transcript** | Toàn bộ diễn biến của một trial | File `traces/eval/*.jsonl` |
+| **Outcome** | Trạng thái cuối trong môi trường, **không phải lời model nói** | File `US-xxx.testcases.json` |
+| **Grader** | Thứ chấm outcome hoặc transcript | Hàm `grade()` |
+
+**Chọn grader nào?** Đi từ trên xuống, dùng loại đầu tiên chấm được:
+
+| Grader | Mạnh | Yếu | Ví dụ |
+|---|---|---|---|
+| **Code** | Rẻ, nhanh, lần nào cũng như nhau | Không chấm được phần cần cảm nhận | Schema, test pass, đủ AC |
+| **Model** (LLM-as-judge) | Chấm được văn phong, độ đầy đủ | Dao động, có thể thiên vị; phải **đối chiếu với người** định kỳ | "Case này có trùng ý với case khác không?" |
+| **Người** | Chuẩn nhất | Chậm, đắt | QA lead chấm 10 mẫu mỗi tuần |
+
+**Capability eval và regression eval** hỏi hai câu khác nhau. *Capability*: "agent làm được việc khó này chưa?", bắt đầu với tỉ lệ đạt thấp và là đích để cải tiến. *Regression*: "agent còn làm được việc cũ không?", phải **gần 100%** và chạy mỗi lần đổi prompt, tool hay model. Task capability đạt ổn định thì chuyển sang bộ regression.
+
 **Trace** = nhật ký có cấu trúc cho mỗi lần chạy:
 
 ```json title="traces/run-…jsonl (mỗi dòng một sự kiện)"
@@ -229,6 +260,16 @@ pass@k phù hợp khi có người chọn kết quả tốt nhất (ví dụ sin
 :::tip Thói quen của người làm agent giỏi
 **Đọc transcript hằng tuần**, và biến **mỗi lớp lỗi gặp phải thành một ca eval** (regression). Ví dụ thực tế: 12% lần chạy chạm `MAX_TURNS`, trace cho thấy agent đọc đi đọc lại một file. Sửa **response của tool** cho gọn và rõ thì lỗi biến mất.
 :::
+
+## 8. Tự viết vòng lặp hay dùng framework?
+
+| Lựa chọn | Bạn viết | Hợp khi |
+|---|---|---|
+| **Tự viết vòng lặp** (như lab này) | Toàn bộ `for` + `switch (stop_reason)` | Cần kiểm soát từng bước: duyệt, log, guard riêng; hoặc để **học** |
+| **Tool runner của SDK** | Chỉ các hàm tool | Tool của riêng bạn, vòng lặp tiêu chuẩn, không muốn viết lại phần gọi–trả |
+| **Claude Agent SDK** | Prompt + cấu hình | Muốn có sẵn tool đọc/ghi file, shell, quyền, hook, subagent như Claude Code |
+
+Mặc định cho mock project: dùng harness có sẵn (Claude Code hoặc Agent SDK), chỉ tự viết khi nêu được **điều nó không cho bạn làm**. Dù chọn cách nào, bạn vẫn phải trả lời được: giới hạn nằm ở đâu, ai kiểm chứng "xong", trace ở đâu. Xem thêm [CP8](#/m/cp8).
 
 ## Lỗi thường gặp
 
@@ -265,13 +306,24 @@ pass@k phù hợp khi có người chọn kết quả tốt nhất (ví dụ sin
 7. *(🟡)* Tạo 1 subagent trong `.claude/agents/` cho một việc nặng ngữ cảnh của project, với tools tối thiểu và định dạng đầu ra rõ.
 8. *(🟢)* Có API key: `npm run cp4 -- --backend claude --story US-102`, so sánh trace với FakeModel.
 
+**Phần D: đo độ tin cậy (20')** *(🟡 Nên làm)*
+9. Chạy eval: hai phiên bản agent giả lập, 5 story, mỗi story 5 lần:
+   ```sh
+   npm run cp4:eval
+   ```
+   So sánh cột pass@5 và pass^5 của v1. Vì sao pass@5 đẹp mà người dùng vẫn than phiền?
+10. Mở transcript của **lớp lỗi nhiều nhất**, rồi viết 1 câu: sẽ sửa gì trong prompt, tool hay harness.
+11. Chạy lại với `--seed 7`, rồi `--k 10`: con số nào dao động nhiều? Bạn cần bao nhiêu task và trial mới dám kết luận v2 tốt hơn?
+12. Dùng eval làm cổng phát hành: `npm run cp4:eval -- --profile v1 --min-pass-all 0.6` (không đạt thì thoát mã 1, gắn được vào CI). Điền `eval-report.md`.
+
 **Definition of Done**
 - [ ] Đã chạy đủ 7 kịch bản; `failure-log.md` ghi đúng guard + lớp lỗi cho từng kịch bản
 - [ ] Chỉ ra được trong `agent.mjs` nơi xử lý từng `stop_reason` và từng giới hạn
 - [ ] Mock project có `progress.md`; đã thử **tiếp tục từ phiên mới** thành công
 - [ ] Giải thích được vì sao kịch bản `lazy` không được tính là thành công
+- [ ] *(🟡)* `eval-report.md` có pass@k, pass^k, lớp lỗi nhiều nhất và quyết định phát hành hay không
 
-**Evidence nộp mentor:** `failure-log.md` + 1 file trace + ảnh phiên mới tiếp tục từ `progress.md` (+ file subagent nếu có).
+**Evidence nộp mentor:** `failure-log.md` + 1 file trace + ảnh phiên mới tiếp tục từ `progress.md` (+ file subagent, `eval-report.md` nếu có).
 :::
 
 ## Áp dụng vào mock project

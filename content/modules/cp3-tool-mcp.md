@@ -35,6 +35,7 @@ Bác sĩ (model) **ghi chỉ định**: "xét nghiệm máu, mã XN-12". Y tá (
 - [ ] 🛠️ **Demo lời gọi bị từ chối** (tool ghi trên connector chỉ-đọc) và có **audit log**. `T03`
 - [ ] 📖 Chính sách retry theo loại lỗi: tạm thời → backoff + jitter (tối đa 3); validation → `is_error`, model sửa 1–2 lần; auth → **không retry**, báo người.
 - [ ] 📖 **Kết quả tool là dữ liệu không tin cậy** (nguồn indirect injection, xem [CP1](#/m/cp1)).
+- [ ] 🛠️ Viết **threat model** ngắn cho một connector: tài sản, điểm vào, ranh giới tin cậy, ≥ 5 mối đe doạ, control và **bằng chứng**. `T03`
 :::
 
 :::could Cho người tiến nhanh
@@ -189,6 +190,27 @@ Trước MCP: **N ứng dụng AI × M hệ thống** = N×M bộ tích hợp t�
 - **Confused deputy**: server proxy dùng *một* client ID chung với hệ thống bên thứ ba có thể bị lừa cấp quyền cho kẻ tấn công. Cách phòng: xin đồng ý (consent) **cho từng client**.
 :::
 
+## 6. Threat model: nghĩ như kẻ tấn công trong 20 phút
+
+**Threat model** trả lời 4 câu hỏi về một connector: *ta đang bảo vệ cái gì, ai có thể phá, phá bằng đường nào, và cái gì chặn họ lại?* Không cần tài liệu dài; một bảng là đủ, miễn mỗi dòng có **control nằm trong code** và **bằng chứng**.
+
+1. **Tài sản**: dữ liệu story, quyền đổi trạng thái, token của hệ thống phía sau, tính toàn vẹn của audit log.
+2. **Ranh giới tin cậy**: *người dùng → host → model → MCP server → hệ thống phía sau*. Mỗi mũi tên là một chỗ phải kiểm tra lại, vì bên nhận **không được tin** bên gửi.
+3. **Mối đe doạ**: đi qua từng ranh giới và hỏi "nếu bên này nói dối hoặc bị lừa thì sao?".
+4. **Control + bằng chứng**: chặn bằng gì, ở đâu, test nào chứng minh.
+
+| Mối đe doạ | Đường tấn công | Control (ở đâu) | Bằng chứng |
+|---|---|---|---|
+| Model bị lừa đổi trạng thái story | Câu lệnh cài trong nội dung story (indirect injection) | Host **hỏi** trước khi ghi; server chỉ-đọc từ chối | Test "bị SERVER từ chối" PASS |
+| Vượt quyền do host cấu hình sai | Người dùng đặt nhầm tool ghi vào `allow` | **Server tự kiểm tra quyền** (`STORY_TRACKER_MODE`) | `PERMISSION_DENIED` trong `audit.log` |
+| Lộ token | Token bị in ra log hoặc trả về trong thông báo lỗi | Token chỉ ở biến môi trường của server; lỗi trả mã ngắn gọn | Test "audit không chứa secret" |
+| Tham số độc hại | `story_id` chứa đường dẫn hoặc câu lệnh | Schema chặt (`^US-\d{3}$`), từ chối trường lạ | Test sai tham số → `is_error` |
+| Chối bỏ hành động | "Tôi có đổi trạng thái đâu" | Audit log: ai, lúc nào, tool gì, kết quả | Vài dòng `audit.log` |
+
+:::key Dòng quan trọng nhất là dòng chưa có control
+Threat model mà dòng nào cũng "đã xử lý" thì thường là chưa nghĩ đủ. Ghi rõ **rủi ro còn lại** và lý do chấp nhận. Ví dụ trong lab: lời gọi sai schema bị SDK từ chối **trước khi** tới handler, nên **không** có trong `audit.log`. Bạn chấp nhận hay sửa?
+:::
+
 ## Lỗi thường gặp
 
 | ❌ Anti-pattern | ✅ Cách đúng |
@@ -216,6 +238,7 @@ Trước MCP: **N ứng dụng AI × M hệ thống** = N×M bộ tích hợp t�
    *"Liệt kê các story đang Ready liên quan đến mật khẩu"* rồi *"Chuyển US-102 sang Done"*. Quan sát host **hỏi quyền** trước khi ghi.
 5. **Mở rộng:** thêm tool `list_open_questions(story_id)` trả về các câu hỏi mở của story (đọc), viết mô tả tốt, chạy lại `npm run cp3:test`.
 6. Viết 10 câu hỏi có nhãn "tool đúng + tham số đúng" vào `tool-selection.md`, chạy và ghi kết quả. *(🟡 Nên làm)*
+7. *(🟡, thêm ~20')* Điền `threat-model.md` cho `story-tracker` hoặc cho connector của mock project: **≥ 5 mối đe doạ**, mỗi dòng có control và bằng chứng, và ít nhất **1 rủi ro còn lại** kèm lý do chấp nhận.
 
 **Definition of Done**
 - [ ] `npm run cp3:test` chạy **PASS** toàn bộ
@@ -223,6 +246,7 @@ Trước MCP: **N ứng dụng AI × M hệ thống** = N×M bộ tích hợp t�
 - [ ] Tool mới có mô tả rõ (làm gì, khi nào dùng, trả về gì) và lỗi `is_error` hành động được
 - [ ] Chứng minh được **lời gọi ghi bị từ chối** ở chế độ chỉ-đọc (ảnh chụp hoặc log)
 - [ ] Không có token/secret nào trong code hay log
+- [ ] *(🟡)* `threat-model.md` có ≥ 5 mối đe doạ kèm bằng chứng + ≥ 1 rủi ro còn lại
 
 **Evidence nộp mentor:** ảnh `npm run cp3:test`, ảnh hội thoại có tool call + hỏi quyền, file `audit.log` (vài dòng).
 :::
@@ -254,4 +278,5 @@ Trước MCP: **N ứng dụng AI × M hệ thống** = N×M bộ tích hợp t�
 - Roadmap chính thức: [3 · Tool Calling, MCP](https://roadmap-knowledge-flow.vercel.app/#roadmap-m3)
 - Anthropic: [Tool use overview](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview), [Writing tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents)
 - MCP: [Giới thiệu](https://modelcontextprotocol.io/docs/getting-started/intro), [Kiến trúc](https://modelcontextprotocol.io/docs/learn/architecture), [Security best practices](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices)
+- OWASP: [Threat Modeling](https://owasp.org/www-community/Threat_Modeling)
 - Claude Code: [Kết nối MCP](https://code.claude.com/docs/en/mcp), [Permissions](https://code.claude.com/docs/en/iam)

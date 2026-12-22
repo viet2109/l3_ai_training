@@ -154,6 +154,35 @@
       ],
       "answer": [1],
       "explain": "Hallucination guard của Workflow: **monitoring lấy mẫu output cho người review** và **cảnh báo drift** trên chỉ số chất lượng. Phản hồi của người dùng (tỉ lệ bị sửa) là tín hiệu rất tốt."
+    },
+    {
+      "id": "cp7-q12",
+      "tier": "should",
+      "type": "single",
+      "q": "Một lần chạy tốn $0,20: 8 story xong ($0,14) và 2 story vào DLQ ($0,06). **Chi phí cho mỗi story xong** là bao nhiêu?",
+      "options": [
+        "$0,0175",
+        "$0,020",
+        "$0,025",
+        "$0,030"
+      ],
+      "fixed": true,
+      "answer": [2],
+      "explain": "Lấy **tổng tiền, kể cả việc hỏng**, chia cho số việc xong: 0,20 ÷ 8 = **$0,025**. Tính $0,14 ÷ 8 = $0,0175 là giấu đi 30% chi phí đã trả cho story hỏng."
+    },
+    {
+      "id": "cp7-q13",
+      "tier": "should",
+      "type": "single",
+      "q": "Bạn vừa phát hiện API key đã bị commit và push lên GitHub từ hôm qua. Việc **đầu tiên** cần làm?",
+      "options": [
+        "Xoá dòng chứa key rồi commit lại",
+        "Thu hồi (revoke) key đó và tạo key mới",
+        "Chuyển repo sang private",
+        "Thêm `.env` vào `.gitignore`"
+      ],
+      "answer": [1],
+      "explain": "Key đã lộ thì coi như **đã bị người khác có**: thu hồi trước. Xoá dòng trong commit mới không xoá được lịch sử git, chuyển private không thu lại được bản đã bị sao chép. Sau đó mới dọn lịch sử và thêm `.gitignore`."
     }
   ],
   "interview": [
@@ -220,6 +249,17 @@
         "Dữ liệu thật: quyền truy cập, nơi lưu, bảo mật",
         "Vòng phản hồi người dùng, cảnh báo drift"
       ]
+    },
+    {
+      "id": "cp7-iv7",
+      "tier": "should",
+      "q": "Bạn chọn single, song song hay evaluator cho bước quan trọng nhất của project? Số đo nào ủng hộ lựa chọn đó?",
+      "look": [
+        "So sánh chất lượng, chi phí và độ trễ trên cùng bộ input",
+        "Dùng chi phí trên mỗi kết quả ĐẠT, không chỉ chi phí mỗi lời gọi",
+        "Nêu điều kiện sẽ đổi quyết định"
+      ],
+      "evidence": "`workflow-choice.md`"
     }
   ]
 }

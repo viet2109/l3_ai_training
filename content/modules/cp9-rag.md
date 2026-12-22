@@ -104,6 +104,19 @@ Nếu tài liệu không chứa câu trả lời, trả lời đúng một câu:
 - **BM25 (từ khoá)** giỏi với mã lỗi, tên riêng, số hiệu ("ERR-504", "US-102"). **Embedding (ngữ nghĩa)** giỏi khi người hỏi dùng từ khác tài liệu ("quên pass" so với "đặt lại mật khẩu"). **Hybrid** kết hợp cả hai, rồi **rerank**.
 - **Metadata filter**: chỉ tìm trong tài liệu đúng sản phẩm, đúng phiên bản, đúng **quyền** của người hỏi.
 
+:::details 🟢 Mở rộng: bốn kỹ thuật khi truy xuất cơ bản chưa đủ tốt
+Chỉ thêm khi eval chỉ ra đúng triệu chứng. Mỗi kỹ thuật đều tăng chi phí và số chỗ có thể hỏng.
+
+| Kỹ thuật | Triệu chứng nó chữa | Ý tưởng | Giá phải trả |
+|---|---|---|---|
+| **Query rewriting** | Người hỏi viết tắt, dùng từ khác tài liệu, câu hỏi dựa vào câu trước | Viết lại câu hỏi cho rõ (hoặc thành vài biến thể) rồi mới tìm | Thêm 1 lời gọi model mỗi câu |
+| **Contextual retrieval** | Chunk tách ra thì mất nghĩa ("Thời hạn là 30 phút": của cái gì?) | Thêm 1–2 câu ngữ cảnh tài liệu vào đầu mỗi chunk **trước khi index** | Tốn một lần lúc index |
+| **Small-to-big** | Chunk nhỏ thì tìm trúng nhưng thiếu ý, chunk to thì tìm trượt | Tìm bằng chunk **nhỏ**, đưa cho model đoạn **cha** lớn hơn chứa nó | Prompt dài hơn |
+| **GraphRAG** | Câu hỏi nối nhiều tài liệu ("những hệ thống nào bị ảnh hưởng nếu đổi luồng X?") | Trích thực thể + quan hệ thành **đồ thị**, tìm theo liên kết và bản tóm tắt cụm | Xây và cập nhật đồ thị tốn kém |
+
+Thứ tự nên thử: sửa chunking → hybrid + rerank → query rewriting / contextual → small-to-big → GraphRAG. Phần lớn project nhỏ dừng ở hai bước đầu.
+:::
+
 ## 5. Đo RAG: tách truy xuất và câu trả lời
 
 | Đo cái gì | Chỉ số | Ý nghĩa |
@@ -113,6 +126,7 @@ Nếu tài liệu không chứa câu trả lời, trả lời đúng một câu:
 | | **MRR** | Chunk đúng đứng ở hạng mấy (càng cao càng tốt) |
 | **Câu trả lời** | **Faithfulness / groundedness** | Mọi ý trong câu trả lời đều có trong chunk? |
 | | **Citation accuracy** | Trích dẫn có trỏ đúng chunk hỗ trợ ý đó? |
+| | **Answer relevance** | Có trả lời **đúng điều được hỏi** không? Câu đúng tài liệu mà lạc đề thì vẫn hỏng |
 | | **Abstention** | Câu hỏi không có đáp án → có từ chối đúng không? |
 
 :::example Ví dụ đọc kết quả eval

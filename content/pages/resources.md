@@ -44,9 +44,11 @@ Chạy trong thư mục `labs/` (sau `npm install`):
 | `node cp2-skill/check-skill.mjs <thư-mục-skill>` | Lint một skill folder (CP2) |
 | `npm run cp3:test` | Client MCP thật kiểm thử server `story-tracker` (CP3) |
 | `npm run cp4 -- --scenario <tên>` · `npm run cp4:all` | Agent loop với FakeModel: happy, loop, lazy, bad-args, hallucinated-tool, truncated, refusal, oscillate (CP4) |
+| `npm run cp4:eval [-- --k 10 --seed 7]` | Chạy agent nhiều lần, tính pass@k / pass^k, dùng làm cổng phát hành (CP4) |
 | `npm run cp5 -- --story US-102` | Fan-out 3 worker + hợp nhất (CP5) |
 | `npm run cp6 -- --story US-102 [--inject timeout] [--budget-steps 5]` | Router + evaluator + circuit breaker (CP6) |
 | `npm run cp7 [-- --kill-switch] [-- --flaky 0.5]` | Workflow 10 story: gate, human queue, DLQ (CP7) |
+| `npm run cp7:compare` · `npm run cp7:cost` | So chất lượng/chi phí/độ trễ của 3 kiểu workflow · báo cáo chi phí mỗi việc và SLO (CP7) |
 | `npm run cp8:test` | Kiểm thử các hook (CP8) |
 | `npm run cp9 -- ask "câu hỏi"` · `npm run cp9:eval` | RAG mini + đánh giá (CP9) |
 

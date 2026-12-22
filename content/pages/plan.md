@@ -86,6 +86,10 @@ Tổng thời lượng gợi ý **~26 giờ trong 4 tuần** (khoảng **5–6,5
 | Hoàn thiện project: README, sơ đồ, [6 lưới an toàn](#/p/gateway) | 2 |
 | Luyện demo 10' + [Luyện phỏng vấn](#/interview) | 1 |
 
+:::info Bài 🟡 trong lab CP3, CP4, CP7 chưa tính vào số giờ trên
+Threat model (CP3, ~20'), eval pass^k (CP4, ~20'), so sánh workflow + báo cáo chi phí (CP7, ~25') là phần **nên làm**. Roadmap chính thức có yêu cầu các kỹ năng này, nên hãy làm khi còn thời gian; bị chậm thì bỏ qua, vẫn qua được checkpoint.
+:::
+
 ## Bị chậm thì làm gì?
 
 Thứ tự ưu tiên khi thiếu thời gian (từ quan trọng nhất):

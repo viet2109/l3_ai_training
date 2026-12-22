@@ -154,6 +154,20 @@
       ],
       "answer": [1],
       "explain": "Đặc tả bảo mật MCP **cấm token passthrough**. Server phải kiểm tra token được cấp **cho chính nó** (audience) và tự lấy credential riêng khi gọi API phía sau. Đây cũng là cách phòng **confused deputy**."
+    },
+    {
+      "id": "cp3-q12",
+      "tier": "should",
+      "type": "single",
+      "q": "Trong threat model của một connector, dòng nào mô tả **control** đủ tốt?",
+      "options": [
+        "Đã dặn model trong prompt là không được xoá dữ liệu",
+        "Người dùng của team đều đáng tin nên không cần chặn",
+        "Server từ chối thao tác ghi khi ở chế độ chỉ-đọc, có test và dòng `PERMISSION_DENIED` trong audit log làm bằng chứng",
+        "Sẽ bổ sung kiểm tra quyền khi lên production"
+      ],
+      "answer": [2],
+      "explain": "Control phải **nằm trong code hoặc cấu hình** và có **bằng chứng** (test, log). Lời dặn trong prompt có thể bị vượt qua; \"tin người dùng\" bỏ qua trường hợp model bị lừa bởi dữ liệu; \"sẽ làm sau\" là rủi ro còn lại, phải ghi rõ ở mục đó."
     }
   ],
   "interview": [
@@ -225,6 +239,17 @@
         "Không chuyển tiếp token của client sang API phía sau",
         "Confused deputy: proxy bị lừa dùng quyền của mình cho kẻ khác; phòng bằng consent theo từng client"
       ]
+    },
+    {
+      "id": "cp3-iv7",
+      "tier": "should",
+      "q": "Trình bày threat model của connector trong project: ranh giới tin cậy ở đâu, mối đe doạ nào đáng lo nhất, rủi ro nào bạn chấp nhận?",
+      "look": [
+        "Chỉ ra ranh giới người dùng → host → model → server → hệ thống phía sau",
+        "Mỗi mối đe doạ có control trong code và bằng chứng",
+        "Nêu được ít nhất một rủi ro còn lại kèm lý do chấp nhận"
+      ],
+      "evidence": "`threat-model.md`"
     }
   ]
 }

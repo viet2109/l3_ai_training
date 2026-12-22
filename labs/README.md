@@ -19,10 +19,10 @@ Kết quả mong đợi: toàn bộ ✔. Dòng ⚠ ở CP4 nghĩa là bài tập
 | `cp1-prompt/` | CP1 Prompt production | `cd cp1-prompt && node run.mjs --prompt prompt.v2.md --print US-102` · `node validate.mjs outputs/v2` |
 | `cp2-skill/` | CP2 Skill | `node cp2-skill/check-skill.mjs <thư-mục-skill>` |
 | `cp3-mcp/` | CP3 MCP | `npm run cp3:test` |
-| `cp4-agent/` | CP4 Agent loop | `npm run cp4:all` · `npm run cp4 -- --scenario loop` |
+| `cp4-agent/` | CP4 Agent loop | `npm run cp4:all` · `npm run cp4 -- --scenario loop` · `npm run cp4:eval` |
 | `cp5-multi-agent/` | CP5 Multi-agent | `npm run cp5 -- --story US-102` |
 | `cp6-orchestrator/` | CP6 Orchestrator + evaluator | `npm run cp6 -- --story US-102 --inject timeout` |
-| `cp7-workflow/` | CP7 Workflow production | `npm run cp7 -- --flaky 0.5` · `npm run cp7 -- --kill-switch` |
+| `cp7-workflow/` | CP7 Workflow production | `npm run cp7 -- --flaky 0.5` · `npm run cp7 -- --kill-switch` · `npm run cp7:compare` · `npm run cp7:cost` |
 | `cp8-harness/` | CP8 Harness (nhận biết) | `npm run cp8:test` |
 | `cp9-rag/` | CP9 RAG (nhận biết) | `npm run cp9 -- ask "…"` · `npm run cp9:eval` |
 | `shared/` | Dữ liệu và thư viện dùng chung | 10 user story giả lập của "ShopMini", 6 tài liệu chính sách, schema, router, retry/circuit breaker |

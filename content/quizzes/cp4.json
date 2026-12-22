@@ -164,6 +164,34 @@
       ],
       "answer": [0],
       "explain": "Gateway liệt kê cả **oscillation detector** (A→B→A) và **no-progress** (trạng thái không đổi N vòng). MAX_TURNS chỉ là phanh cuối cùng; phát hiện sớm thì tiết kiệm chi phí và trả lý do rõ hơn."
+    },
+    {
+      "id": "cp4-q13",
+      "tier": "should",
+      "type": "single",
+      "q": "Eval 5 task × 5 lần cho kết quả: **pass@5 = 100%**, **pass^5 = 0%**. Đọc thế nào là đúng?",
+      "options": [
+        "Agent hoàn hảo vì task nào cũng làm được",
+        "Agent làm được mọi task, nhưng task nào cũng có ít nhất một lần hỏng: chưa đủ tin cậy để chạy tự động",
+        "Bộ eval bị lỗi vì hai số không thể khác nhau nhiều như vậy",
+        "Cần tăng MAX_TURNS"
+      ],
+      "answer": [1],
+      "explain": "pass@5 hỏi \"có lần nào đạt không\", pass^5 hỏi \"cả 5 lần đều đạt không\". Khoảng cách lớn = **có năng lực nhưng không ổn định**. Bước tiếp theo: đọc transcript của lớp lỗi nhiều nhất rồi sửa."
+    },
+    {
+      "id": "cp4-q14",
+      "tier": "should",
+      "type": "single",
+      "q": "Cần chấm \"file test case có đúng schema và phủ đủ AC không\". Nên chọn **grader** nào trước?",
+      "options": [
+        "Người chấm từng file",
+        "Một model khác chấm theo cảm nhận",
+        "Hỏi lại chính agent xem file đã đúng chưa",
+        "Code: validator kiểm tra schema và độ phủ"
+      ],
+      "answer": [3],
+      "explain": "Tiêu chí kiểm tra được bằng luật thì dùng **grader bằng code**: rẻ, nhanh, lần nào cũng như nhau. Để dành model hoặc người cho phần cần phán đoán (văn phong, trùng ý). Agent tự chấm mình không phải là kiểm chứng."
     }
   ],
   "interview": [
@@ -244,6 +272,17 @@
         "Framework khi muốn có sẵn tool, context management, hook, subagent",
         "Bắt đầu đơn giản, chỉ thêm khi đo được lợi ích"
       ]
+    },
+    {
+      "id": "cp4-iv8",
+      "tier": "should",
+      "q": "Bạn đánh giá agent của mình bằng những task và grader nào? Kết quả nào khiến bạn không phát hành bản mới?",
+      "look": [
+        "3–5 task có tiêu chí đạt rõ, chạy nhiều lần",
+        "Grader bằng code cho phần kiểm được, người hoặc model cho phần cần phán đoán",
+        "Có ngưỡng pass^k và biết mẫu nhỏ thì số dao động"
+      ],
+      "evidence": "`eval-report.md`"
     }
   ]
 }

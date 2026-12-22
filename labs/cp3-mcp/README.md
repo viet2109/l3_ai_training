@@ -6,6 +6,7 @@
 | `test-client.mjs` | Client MCP thật chạy server qua stdio và kiểm thử: `npm run cp3:test` |
 | `mcp.example.json` | Mẫu `.mcp.json` để kết nối server vào Claude Code |
 | `tool-selection.md` | Bộ 10 câu hỏi có nhãn tool/tham số đúng (🟡) |
+| `threat-model.md` | Mẫu threat model cho connector, 2 dòng điền sẵn (🟡) |
 | `audit.log`, `data/` | Tạo ra khi server chạy thật (đã nằm trong `.gitignore`) |
 
 ## Chạy

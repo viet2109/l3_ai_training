@@ -130,6 +130,20 @@
       "options": ["Prompt caching", "**Sandbox** (giới hạn filesystem/network)", "Compaction", "Subagent"],
       "answer": [1],
       "explain": "**Sandbox** là lớp phòng thủ chiều sâu: kể cả khi một lệnh lọt qua permission/hook, nó vẫn bị giới hạn trong thư mục và mạng cho phép."
+    },
+    {
+      "id": "cp8-q11",
+      "tier": "could",
+      "type": "single",
+      "q": "Bạn muốn chắc chắn mọi **subagent** trả kết quả đúng định dạng trước khi kết thúc. Đặt kiểm tra ở đâu?",
+      "options": [
+        "Hook `SubagentStop`: chưa đúng thì chặn và gửi lý do để subagent làm tiếp",
+        "Dặn trong prompt của agent chính",
+        "Hook `SessionStart`",
+        "Tăng fan-out để có nhiều kết quả hơn"
+      ],
+      "answer": [0],
+      "explain": "`SubagentStop` chạy khi một subagent sắp kết thúc; hook thoát mã 2 thì subagent phải làm tiếp. Đây là kiểm tra **bằng code**, không phụ thuộc agent chính có nhớ lời dặn hay không."
     }
   ],
   "interview": [
