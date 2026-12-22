@@ -20,18 +20,19 @@
 <body>
   <a class="skip" href="#view">Bỏ qua, tới nội dung</a>
   <header class="topbar">
-    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Mở/đóng menu">☰</button>
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Mở/đóng menu" aria-controls="sidebar" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <a class="brand" href="#/">
-      <span class="logo" aria-hidden="true">L3+</span>
-      <span class="brand-text"><b>L3+ Companion</b><small>Prompt → Skill → MCP → Agent → RAG</small></span>
+      <span class="logo" aria-hidden="true"><svg class="i"><use href="#i-brand"/></svg></span>
+      <span class="brand-text"><b>L3+ Companion</b><small>Từ L2c lên L3a trong 4 tuần</small></span>
     </a>
     <div class="search" role="search">
+      <svg class="i search-ico" aria-hidden="true"><use href="#i-search"/></svg>
       <input id="q" type="search" placeholder="Tìm kiếm… (gõ không dấu cũng được)" autocomplete="off" aria-label="Tìm kiếm nội dung">
       <kbd class="search-kbd">/</kbd>
       <div class="search-pop" id="searchPop" hidden></div>
     </div>
-    <a class="pill" id="progressPill" href="#/progress" title="Số checkpoint mentor đã xác nhận">📈 <span>0/9</span></a>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng/tối" title="Sáng/tối">🌓</button>
+    <a class="pill" id="progressPill" href="#/progress" title="Số checkpoint mentor đã xác nhận"><svg class="i" aria-hidden="true"><use href="#i-badge-check"/></svg><span>0/9</span></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối"><svg class="i to-dark" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i to-light" aria-hidden="true"><use href="#i-sun"/></svg></button>
   </header>
   <div class="layout">
     <nav class="sidebar" id="sidebar" aria-label="Mục lục chính"></nav>
@@ -42,6 +43,7 @@
   </div>
   <div class="scrim" id="scrim" hidden></div>
   <noscript><p style="padding:2rem">Trang này cần bật JavaScript.</p></noscript>
+  <script src="assets/js/icons.js"></script>
   <script src="assets/js/md.js"></script>
   <script src="assets/js/store.js"></script>
   <script src="assets/js/quiz.js"></script>

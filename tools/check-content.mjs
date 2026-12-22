@@ -19,14 +19,24 @@ const warn = (m) => warns.push(m);
 const sandbox = { globalThis: {} };
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(rel('assets/js/md.js'), 'utf8'), sandbox);
-const md = sandbox.L3.md;
+for (const f of ['icons', 'md']) vm.runInContext(fs.readFileSync(rel(`assets/js/${f}.js`), 'utf8'), sandbox);
+const { md, icons } = sandbox.L3;
 
 const site = JSON.parse(fs.readFileSync(rel('content/site.json'), 'utf8'));
 const modIds = new Set(site.modules.map((m) => m.id));
 const pageIds = new Set(fs.readdirSync(rel('content/pages')).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')));
 const routes = new Set(['/', '/review', '/interview', '/progress']);
 site.nav.forEach((s) => (s.items || []).forEach((it) => routes.add(it.route)));
+
+// Emoji chưa có icon tương ứng sẽ hiện mỗi máy một kiểu: nhắc thêm vào bảng EMOJI trong tools/icons.mjs
+function checkEmoji(where, html) {
+  const text = html.replace(/<code[\s\S]*?<\/code>/g, '');
+  const left = new Set(text.match(/\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/gu) || []);
+  if (left.size) warn(`${where}: emoji chưa có icon ${[...left].join(' ')} (thêm vào tools/icons.mjs)`);
+}
+[...site.nav.flatMap((s) => s.items || []), ...site.modules].forEach((x) => {
+  if (!icons[x.icon]) err(`content/site.json: "${x.title}" dùng icon không tồn tại "${x.icon}"`);
+});
 
 function checkMarkdown(file, pageKey) {
   const text = fs.readFileSync(rel(file), 'utf8');
@@ -42,8 +52,9 @@ function checkMarkdown(file, pageKey) {
   if (depth !== 0) err(`${file}: còn ${depth} container ':::' chưa đóng`);
   if (inFence) err(`${file}: code fence chưa đóng`);
   const res = md.render(text, { page: pageKey });
-  // ảnh
-  for (const m of res.html.matchAll(/<img src="([^"]+)"/g)) {
+  checkEmoji(file, res.html);
+  // ảnh và sơ đồ
+  for (const m of res.html.matchAll(/(?:<img src|data-src)="([^"]+)"/g)) {
     const src = m[1];
     if (!/^https?:/.test(src) && !fs.existsSync(rel(src))) err(`${file}: ảnh không tồn tại ${src}`);
   }

@@ -6,6 +6,7 @@
   'use strict';
   var L3 = window.L3;
   var esc = L3.md.esc;
+  var ico = L3.icon;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -59,11 +60,13 @@
 
   /* -------------------------------------------------------------- stats */
   var STATUS = {
-    todo: ['○', 'Chưa bắt đầu'],
-    doing: ['◐', 'Đang học'],
-    ready: ['●', 'Sẵn sàng checkpoint'],
-    verified: ['✔', 'Đã qua checkpoint']
+    // [icon, nhãn, ký hiệu trong báo cáo dạng chữ]
+    todo: ['circle', 'Chưa bắt đầu', '○'],
+    doing: ['status-doing', 'Đang học', '◐'],
+    ready: ['status-ready', 'Sẵn sàng checkpoint', '●'],
+    verified: ['status-verified', 'Đã qua checkpoint', '✔']
   };
+  function statusHTML(k) { return ico(STATUS[k][0]) + STATUS[k][1]; }
 
   function moduleDoc(m) {
     if (docCache[m.id]) return Promise.resolve(docCache[m.id]);
@@ -110,13 +113,13 @@
         var el = document.querySelector('[data-status="' + x.m.id + '"]');
         if (el) {
           el.className = 'nav-status st-' + x.s.status;
-          el.textContent = STATUS[x.s.status][0];
+          el.innerHTML = ico(STATUS[x.s.status][0], '', STATUS[x.s.status][1]);
           el.title = STATUS[x.s.status][1];
         }
         var hs = document.getElementById('heroStatus');
         if (hs && hs.getAttribute('data-id') === x.m.id) {
           hs.className = 'chip st-' + x.s.status;
-          hs.textContent = STATUS[x.s.status][0] + ' ' + STATUS[x.s.status][1];
+          hs.innerHTML = statusHTML(x.s.status);
         }
       });
       var pill = $('#progressPill span');
@@ -132,20 +135,20 @@
       h += '<div class="nav-sec"><div class="nav-title">' + esc(sec.section) + '</div>';
       (sec.items || []).forEach(function (it) {
         h += '<a class="nav-item" href="#' + it.route + '" data-route="' + it.route + '">' +
-          '<span class="nav-ico">' + it.icon + '</span><span class="nav-label">' + esc(it.title) + '</span></a>';
+          '<span class="nav-ico">' + ico(it.icon) + '</span><span class="nav-label">' + esc(it.title) + '</span></a>';
       });
       (sec.modules || []).forEach(function (id) {
         var m = modIndex[id];
         if (!m) return;
         h += '<a class="nav-item nav-mod" href="#/m/' + id + '" data-route="/m/' + id + '">' +
           '<span class="nav-num">' + m.num + '</span><span class="nav-label">' + esc(m.title) + '</span>' +
-          '<span class="nav-status st-todo" data-status="' + id + '" title="Chưa bắt đầu">○</span></a>';
+          '<span class="nav-status st-todo" data-status="' + id + '" title="Chưa bắt đầu">' + ico('circle') + '</span></a>';
       });
       h += '</div>';
     });
     h += '<div class="nav-foot">';
     if (site.links && site.links.roadmap) {
-      h += '<a href="' + esc(site.links.roadmap) + '" target="_blank" rel="noopener">↗ Roadmap chính thức (v1.1)</a>';
+      h += '<a href="' + esc(site.links.roadmap) + '" target="_blank" rel="noopener">' + ico('arrow-up-right') + 'Roadmap chính thức (v1.1)</a>';
     }
     h += '<span>Tiến độ lưu trên trình duyệt của bạn.</span></div>';
     $('#sidebar').innerHTML = h;
@@ -153,8 +156,15 @@
 
   function highlightNav(path) {
     $$('.nav-item').forEach(function (a) {
-      a.classList.toggle('active', a.getAttribute('data-route') === path);
+      var on = a.getAttribute('data-route') === path;
+      a.classList.toggle('active', on);
+      if (on) { a.setAttribute('aria-current', 'page'); revealInSidebar(a); } else a.removeAttribute('aria-current');
     });
+  }
+
+  function revealInSidebar(a) {
+    var box = $('#sidebar'), r = a.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTop += r.top - b.top - b.height / 3;
   }
 
   function setTOC(headings) {
@@ -190,14 +200,19 @@
     }
   }
 
-  function openMenu() { document.body.classList.add('menu-open'); $('#scrim').hidden = false; }
-  function closeMenu() { document.body.classList.remove('menu-open'); $('#scrim').hidden = true; }
+  function setMenu(open) {
+    document.body.classList.toggle('menu-open', open);
+    $('#scrim').hidden = !open;
+    $('#menuBtn').setAttribute('aria-expanded', String(open));
+  }
+  function openMenu() { setMenu(true); }
+  function closeMenu() { setMenu(false); }
 
   function errorBox(err) {
     var fileHint = location.protocol === 'file:'
       ? '<p>Bạn đang mở file trực tiếp (file://) nên trình duyệt chặn tải nội dung. Hãy chạy <code>node tools/serve.mjs</code> rồi mở <code>http://localhost:5173</code>, hoặc dùng bản 1-file trong <code>dist/</code>.</p>'
       : '';
-    return '<div class="callout callout-danger"><div class="box-head"><span class="ico">⛔</span><span>Có lỗi khi tải nội dung</span></div>' +
+    return '<div class="callout callout-danger"><div class="box-head">' + ico('triangle-alert') + '<span>Có lỗi khi tải nội dung</span></div>' +
       '<div class="box-body"><p>' + esc(err && err.message ? err.message : String(err)) + '</p>' + fileHint + '</div></div>';
   }
 
@@ -265,7 +280,7 @@
   /* -------------------------------------------------------------- pages */
   function editLink(path) {
     if (!site.repoEditBase) return '';
-    return '<div class="edit-link"><a href="' + esc(site.repoEditBase + path) + '" target="_blank" rel="noopener">✏️ Góp ý / sửa trang này trên GitHub</a></div>';
+    return '<div class="edit-link"><a href="' + esc(site.repoEditBase + path) + '" target="_blank" rel="noopener">' + ico('pencil') + 'Góp ý / sửa trang này trên GitHub</a></div>';
   }
 
   function renderPage(id) {
@@ -280,18 +295,22 @@
     });
   }
 
+  // Màu theo nhóm, khớp với sơ đồ "9 checkpoint trên một bản đồ"
+  var GROUPS = { 'Building block': 'grp-block', 'Runtime pattern': 'grp-pattern', Infrastructure: 'grp-infra' };
+  function groupClass(m) { return GROUPS[m.category] || 'grp-block'; }
+
   function moduleHero(m) {
-    return '<header class="hero hero-mod">' +
-      '<div class="hero-num"><small>CP</small><b>' + m.num + '</b></div>' +
+    return '<header class="hero ' + groupClass(m) + '">' +
+      '<div class="mod-tile">' + ico(m.icon) + '</div>' +
       '<div class="hero-body">' +
-      '<div class="hero-kicker">' + esc(m.category) + ' · Mã chính thức ' + esc(m.ids) + '</div>' +
-      '<h1>' + m.icon + ' ' + esc(m.title) + '</h1>' +
+      '<div class="hero-kicker"><b>CP' + m.num + '</b> · ' + esc(m.category) + ' · Mã chính thức ' + esc(m.ids) + '</div>' +
+      '<h1>' + esc(m.title) + '</h1>' +
       '<p class="hero-sub">' + esc(m.subtitle) + '</p>' +
       '<div class="chips">' +
-      '<span class="chip">🗓️ Tuần ' + esc(m.week) + '</span>' +
-      '<span class="chip">⏱ ~' + esc(m.hours) + ' giờ</span>' +
-      '<span class="chip st-todo" id="heroStatus" data-id="' + m.id + '">○ Chưa bắt đầu</span>' +
-      (m.roadmap ? '<a class="chip chip-link" href="' + esc(m.roadmap) + '" target="_blank" rel="noopener">↗ Trang roadmap chính thức</a>' : '') +
+      '<span class="chip">' + ico('calendar-days') + 'Tuần ' + esc(m.week) + '</span>' +
+      '<span class="chip">' + ico('timer') + '~' + esc(m.hours) + ' giờ</span>' +
+      '<span class="chip st-todo" id="heroStatus" data-id="' + m.id + '">' + statusHTML('todo') + '</span>' +
+      (m.roadmap ? '<a class="chip chip-link" href="' + esc(m.roadmap) + '" target="_blank" rel="noopener">' + ico('arrow-up-right') + 'Trang roadmap chính thức</a>' : '') +
       '</div></div></header>';
   }
 
@@ -299,9 +318,9 @@
     var i = site.modules.indexOf(m);
     var prev = site.modules[i - 1], next = site.modules[i + 1];
     var h = '<nav class="pager">';
-    h += prev ? '<a class="pg prev" href="#/m/' + prev.id + '"><small>← Trước</small><b>CP' + prev.num + ' · ' + esc(prev.title) + '</b></a>' : '<span></span>';
-    h += next ? '<a class="pg next" href="#/m/' + next.id + '"><small>Tiếp →</small><b>CP' + next.num + ' · ' + esc(next.title) + '</b></a>'
-      : '<a class="pg next" href="#/p/project"><small>Tiếp →</small><b>🚀 Hoàn thiện Mock Project</b></a>';
+    h += prev ? '<a class="pg prev" href="#/m/' + prev.id + '"><small>' + ico('arrow-left') + 'Trước</small><b>CP' + prev.num + ' · ' + esc(prev.title) + '</b></a>' : '<span></span>';
+    h += next ? '<a class="pg next" href="#/m/' + next.id + '"><small>Tiếp' + ico('arrow-right') + '</small><b>CP' + next.num + ' · ' + esc(next.title) + '</b></a>'
+      : '<a class="pg next" href="#/p/project"><small>Tiếp' + ico('arrow-right') + '</small><b>Hoàn thiện Mock Project</b></a>';
     return h + '</nav>';
   }
 
@@ -331,11 +350,52 @@
       return Promise.resolve().then(function () { return fn(el, arg.trim(), ctx); }).catch(function (e) { el.innerHTML = errorBox(e); });
     });
     syncTasks(rootEl);
-    return Promise.all(jobs);
+    return Promise.all(jobs.concat(mountDiagrams(rootEl)));
+  }
+
+  /* ------------------------------------------------------------ sơ đồ SVG */
+  // Nhúng SVG vào trang (thay vì <img>) để sơ đồ dùng chung màu và font với giao diện, kể cả khi đổi sáng/tối.
+  function mountDiagrams(rootEl) {
+    return $$('.diagram[data-src]', rootEl).map(function (el) {
+      var src = el.getAttribute('data-src'), alt = el.getAttribute('data-alt') || '';
+      return fetchText(src).then(function (svg) {
+        el.innerHTML = '<div class="diagram-scroll">' + svg + '</div>' +
+          '<button type="button" class="diagram-zoom" data-zoom title="Phóng to sơ đồ">' + ico('maximize-2') + '<span>Phóng to</span></button>';
+        var s = $('svg', el);
+        if (s && alt) s.setAttribute('aria-label', alt);
+      }, function () {
+        el.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(alt) + '">';
+      });
+    });
+  }
+
+  function openZoom(btn) {
+    var svg = $('.diagram-scroll svg', btn.closest('.diagram'));
+    if (!svg) return;
+    var dlg = document.createElement('dialog');
+    dlg.className = 'zoom';
+    dlg.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Sơ đồ');
+    dlg.innerHTML = '<button type="button" class="icon-btn zoom-close" aria-label="Đóng">' + ico('x') + '</button><div class="zoom-body"></div>';
+    $('.zoom-body', dlg).appendChild(svg.cloneNode(true));
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.zoom-close')) dlg.close(); });
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
   }
 
   function moduleFor(arg, ctx) {
     return modIndex[arg] || (ctx && ctx.module) || null;
+  }
+
+  // Đường đi 9 checkpoint: mỗi mốc mang trạng thái thật của người học
+  function pathHTML(arr) {
+    var done = arr.filter(function (x) { return x.s.status === 'verified'; }).length;
+    return '<div class="path-head"><b>Đường đi của bạn</b><span>' + done + '/' + arr.length + ' checkpoint đã qua</span></div>' +
+      '<ol class="path">' + arr.map(function (x) {
+        return '<li class="st-' + x.s.status + '"><a href="#/m/' + x.m.id + '" title="CP' + x.m.num + ' · ' + esc(x.m.title) + ': ' + STATUS[x.s.status][1] + '">' +
+          '<span class="path-dot">' + (x.s.status === 'verified' ? ico('check', '', 'Đã qua') : x.m.num) + '</span>' +
+          '<span class="path-label">' + esc(x.m.title.replace('Tool Calling & MCP', 'Tool & MCP')) + '</span></a></li>';
+      }).join('') + '</ol>';
   }
 
   var DIRECTIVES = {
@@ -370,12 +430,13 @@
         var h = '<div class="mod-grid">';
         arr.forEach(function (x) {
           var m = x.m, s = x.s;
-          h += '<a class="mod-card st-' + s.status + '" href="#/m/' + m.id + '">' +
-            '<div class="mc-top"><span class="mc-num">CP' + m.num + '</span><span class="mc-status">' + STATUS[s.status][0] + ' ' + STATUS[s.status][1] + '</span></div>' +
-            '<div class="mc-title">' + m.icon + ' ' + esc(m.title) + '</div>' +
+          h += '<a class="mod-card ' + groupClass(m) + '" href="#/m/' + m.id + '">' +
+            '<div class="mc-top"><span class="mod-tile sm">' + ico(m.icon) + '</span><span class="mc-num">CP' + m.num + '</span>' +
+            '<span class="mc-status st-' + s.status + '">' + statusHTML(s.status) + '</span></div>' +
+            '<div class="mc-title">' + esc(m.title) + '</div>' +
             '<div class="mc-sub">' + esc(m.subtitle) + '</div>' +
-            '<div class="mc-meta">Tuần ' + esc(m.week) + ' · ~' + esc(m.hours) + 'h · ' + esc(m.ids) + '</div>' +
-            '<div class="bar"><i style="width:' + Math.round(s.pct * 100) + '%"></i></div></a>';
+            '<div class="mc-meta"><span>' + ico('calendar-days') + 'Tuần ' + esc(m.week) + '</span><span>' + ico('timer') + '~' + esc(m.hours) + ' giờ</span><span>' + esc(m.ids) + '</span></div>' +
+            '<div class="bar" title="Hoàn thành ' + Math.round(s.pct * 100) + '%"><i style="width:' + Math.round(s.pct * 100) + '%"></i></div></a>';
         });
         el.innerHTML = h + '</div>';
       });
@@ -387,18 +448,18 @@
         var isNow = now === w;
         var past = today() > parseDate(w.to);
         h += '<div class="tl-week' + (isNow ? ' is-now' : '') + (past ? ' is-past' : '') + '">';
-        h += '<div class="tl-dot">' + (w.n === 0 ? 'T0' : 'T' + w.n) + '</div><div class="tl-card">';
+        h += '<div class="tl-dot">' + (past ? ico('check', '', 'Đã qua') : 'T' + w.n) + '</div><div class="tl-card">';
         h += '<div class="tl-head"><b>' + esc(w.title) + '</b><span class="tl-date">' + dd(parseDate(w.from)) + ' – ' + dd(parseDate(w.to)) + '</span>' +
-          '<span class="chip sm">⏱ ' + esc(w.hours) + '</span>' + (isNow ? '<span class="chip sm now">Tuần này</span>' : '') + '</div>';
+          '<span class="chip sm">' + ico('timer') + esc(w.hours) + '</span>' + (isNow ? '<span class="chip sm now">Tuần này</span>' : '') + '</div>';
         h += '<div class="tl-focus">' + L3.md.inline(w.focus || '') + '</div>';
         if (w.modules && w.modules.length) {
           h += '<div class="tl-mods">' + w.modules.map(function (id) {
             var m = modIndex[id];
-            return m ? '<a class="chip" href="#/m/' + id + '">' + m.icon + ' CP' + m.num + ' ' + esc(m.title) + '</a>' : '';
+            return m ? '<a class="chip ' + groupClass(m) + '" href="#/m/' + id + '">' + ico(m.icon) + 'CP' + m.num + ' ' + esc(m.title) + '</a>' : '';
           }).join('') + '</div>';
         }
-        if (w.note) h += '<div class="tl-note">📌 ' + L3.md.inline(w.note) + '</div>';
-        if (w.mentor) h += '<div class="tl-mentor">🧑‍🏫 ' + L3.md.inline(w.mentor) + '</div>';
+        if (w.note) h += '<div class="tl-note">' + ico('pin') + '<span>' + L3.md.inline(w.note) + '</span></div>';
+        if (w.mentor) h += '<div class="tl-mentor">' + ico('presentation') + '<span>' + L3.md.inline(w.mentor) + '</span></div>';
         h += '</div></div>';
       });
       el.innerHTML = h + '</div>';
@@ -409,18 +470,19 @@
       return allStats().then(function (arr) {
         var byId = {};
         arr.forEach(function (x) { byId[x.m.id] = x; });
+        var facts = [];
         var h = '<div class="today">';
-        h += '<div class="today-date">📅 ' + WD[d.getDay()] + ', ' + dd(d) + '/' + d.getFullYear() + '</div>';
+        h += '<div class="today-date">' + ico('calendar-days') + WD[d.getDay()] + ', ' + dd(d) + '/' + d.getFullYear() + '</div>';
         if (w.before) {
           var days = Math.round((parseDate(w.first.from) - d) / 86400000);
           h += '<div class="today-title">Còn ' + days + ' ngày nữa bắt đầu <b>' + esc(w.first.title) + '</b></div>' +
             '<p>Chuẩn bị trước: đọc <a href="#/p/setup">Tuần 0 · Chuẩn bị</a> và <a href="#/p/how">Cách học & đánh giá</a>.</p>';
         } else if (w.after) {
-          h += '<div class="today-title">Lộ trình 4 tuần đã kết thúc 🎉</div>' +
+          h += '<div class="today-title">Lộ trình 4 tuần đã kết thúc</div>' +
             '<p>Tiếp tục ôn bằng <a href="#/review">Ôn tập trắc nghiệm</a>, hoàn thiện <a href="#/p/project">Mock Project</a> và chuẩn bị làm mentor cho batch sau.</p>';
         } else {
           h += '<div class="today-title">Bạn đang ở <b>' + esc(w.title) + '</b> <span class="muted">(' + dd(parseDate(w.from)) + ' – ' + dd(parseDate(w.to)) + ' · ' + esc(w.hours) + ')</span></div>';
-          h += '<p class="today-focus">🎯 ' + L3.md.inline(w.focus || '') + '</p>';
+          h += '<p class="today-focus">' + L3.md.inline(w.focus || '') + '</p>';
           var next = null;
           (w.modules || []).forEach(function (id) {
             var x = byId[id];
@@ -430,27 +492,27 @@
             arr.forEach(function (x) { if (!next && x.s.status !== 'verified') next = x; });
           }
           if (next) {
-            h += '<a class="btn primary" href="#/m/' + next.m.id + '">▶ Tiếp tục: CP' + next.m.num + ' · ' + esc(next.m.title) +
-              ' <small>(' + STATUS[next.s.status][1] + ')</small></a>';
+            h += '<a class="btn primary" href="#/m/' + next.m.id + '">' + (next.s.status === 'todo' ? 'Bắt đầu' : 'Tiếp tục') + ' CP' + next.m.num + ' · ' + esc(next.m.title) + ico('arrow-right') + '</a>';
           }
-          if (w.mentor) h += '<p class="today-mentor">🧑‍🏫 ' + L3.md.inline(w.mentor) + '</p>';
-          if (w.note) h += '<p class="today-note">📌 ' + L3.md.inline(w.note) + '</p>';
+          if (w.mentor) facts.push(['presentation', L3.md.inline(w.mentor)]);
+          if (w.note) facts.push(['pin', L3.md.inline(w.note)]);
         }
         if (site.program && site.program.demoFrom) {
           var left = Math.round((parseDate(site.program.demoFrom) - d) / 86400000);
-          if (left >= 0) h += '<div class="today-count">⏳ Còn <b>' + left + ' ngày</b> tới tuần Demo & Interview (dự kiến ' + esc(site.program.demoLabel || '') + ')</div>';
+          if (left >= 0) facts.push(['hourglass', 'Còn <b>' + left + ' ngày</b> tới tuần Demo &amp; Interview (dự kiến ' + esc(site.program.demoLabel || '') + ')']);
         }
-        el.innerHTML = h + '</div>';
+        if (facts.length) h += '<ul class="facts">' + facts.map(function (x) { return '<li>' + ico(x[0]) + '<span>' + x[1] + '</span></li>'; }).join('') + '</ul>';
+        el.innerHTML = h + pathHTML(arr) + '</div>';
       });
     },
     tierlegend: function (el) {
       el.innerHTML =
         '<div class="legend">' +
-        '<div class="lg tier-must"><b>🔴 Bắt buộc</b><span>Thiếu là <b>chưa qua</b> checkpoint. Mentor luôn hỏi phần này.</span></div>' +
-        '<div class="lg tier-should"><b>🟡 Nên biết</b><span>Biết thì <b>vững L3+</b>. Mentor hỏi 1–2 câu, thiếu thì ghi nhận để bổ sung.</span></div>' +
-        '<div class="lg tier-could"><b>🟢 Mở rộng</b><span>Cho người <b>tiến nhanh</b> / chuẩn bị làm mentor batch sau. Không bắt buộc.</span></div>' +
-        '<div class="lg lg-icons"><b>📖 Lý thuyết</b><span>đánh giá bằng <b>hỏi – đáp</b>: tự giải thích được bằng lời của mình + ví dụ.</span>' +
-        '<b>🛠️ Thực hành</b><span>đánh giá bằng <b>sản phẩm/evidence</b>: làm được, chạy được, chỉ ra được.</span></div>' +
+        '<div class="lg tier-must"><b>' + ico('flag') + 'Bắt buộc</b><span>Thiếu là <b>chưa qua</b> checkpoint. Mentor luôn hỏi phần này.</span></div>' +
+        '<div class="lg tier-should"><b>' + ico('star') + 'Nên biết</b><span>Biết thì <b>vững L3+</b>. Mentor hỏi 1–2 câu, thiếu thì ghi nhận để bổ sung.</span></div>' +
+        '<div class="lg tier-could"><b>' + ico('sprout') + 'Mở rộng</b><span>Cho người <b>tiến nhanh</b> / chuẩn bị làm mentor batch sau. Không bắt buộc.</span></div>' +
+        '<div class="lg lg-icons"><b>' + ico('book-open', 'c-theory') + 'Lý thuyết</b><span>đánh giá bằng <b>hỏi – đáp</b>: tự giải thích được bằng lời của mình + ví dụ.</span>' +
+        '<b>' + ico('wrench', 'c-lab') + 'Thực hành</b><span>đánh giá bằng <b>sản phẩm/evidence</b>: làm được, chạy được, chỉ ra được.</span></div>' +
         '</div>';
     },
     progress: function (el) { return progressView(el); },
@@ -463,11 +525,11 @@
           ivCount += (d.interview || []).length;
         }, function () { /* ignore */ });
       })).then(function () {
-        el.innerHTML = '<div class="stat-row">' +
-          '<div class="stat"><b>9</b><span>checkpoint (CP1–CP9)</span></div>' +
-          '<div class="stat"><b>' + qCount + '</b><span>câu trắc nghiệm tình huống</span></div>' +
-          '<div class="stat"><b>' + ivCount + '</b><span>câu hỏi checkpoint với mentor</span></div>' +
-          '<div class="stat"><b>~26h</b><span>tổng thời lượng gợi ý / 4 tuần</span></div></div>';
+        el.innerHTML = '<ul class="glance">' +
+          '<li>' + ico('badge-check') + '<span><b>9</b> checkpoint</span></li>' +
+          '<li>' + ico('list-checks') + '<span><b>' + qCount + '</b> câu trắc nghiệm</span></li>' +
+          '<li>' + ico('messages-square') + '<span><b>' + ivCount + '</b> câu luyện phỏng vấn</span></li>' +
+          '<li>' + ico('timer') + '<span><b>~26 giờ</b> trong 4 tuần</span></li></ul>';
       });
     }
   };
@@ -504,7 +566,7 @@
       '<label>Tên của bạn <input data-p="name" value="' + esc(p.name || '') + '" placeholder="VD: Nguyễn Văn A"></label>' +
       '<label>Vai trò <select data-p="role">' +
       ['', 'DEV', 'Tester/QA', 'BA', 'PM/Khác'].map(function (r) {
-        return '<option' + (p.role === r ? ' selected' : '') + '>' + r + '</option>';
+        return '<option value="' + r + '"' + (p.role === r ? ' selected' : '') + '>' + (r || 'Chọn vai trò') + '</option>';
       }).join('') + '</select></label>' +
       '<label class="wide">Mock project <input data-p="project" value="' + esc(p.project || '') + '" placeholder="Tên/ý tưởng mock project"></label>' +
       '<label>Mentor <input data-p="mentor" value="' + esc(p.mentor || '') + '" placeholder="Tên mentor"></label>' +
@@ -528,7 +590,7 @@
       function part(k, label) { return g[k] ? label + ' ' + g[k].done + '/' + g[k].total : null; }
       var bits = [part('must', 'Bắt buộc'), part('should', 'Nên biết'), part('lab', 'Lab')].filter(Boolean);
       bits.push(q && q.best ? 'Quiz ' + Math.round(q.best.pct * 100) + '% (Bắt buộc ' + Math.round((q.bestMust || 0) * 100) + '%)' : 'Quiz chưa làm');
-      lines.push('CP' + x.m.num + ' ' + x.m.title + ': ' + STATUS[x.s.status][0] + ' ' + STATUS[x.s.status][1] + ' | ' + bits.join(' | '));
+      lines.push('CP' + x.m.num + ' ' + x.m.title + ': ' + STATUS[x.s.status][2] + ' ' + STATUS[x.s.status][1] + ' | ' + bits.join(' | '));
     });
     return lines.join('\n');
   }
@@ -542,23 +604,23 @@
       var h = '<div class="stat-row">' +
         '<div class="stat"><b>' + verified + '/9</b><span>checkpoint mentor đã xác nhận</span></div>' +
         '<div class="stat"><b>' + ready + '</b><span>checkpoint sẵn sàng để verify</span></div>' +
-        '<div class="stat"><b>' + (mustT ? Math.round(mustD / mustT * 100) : 0) + '%</b><span>mục 🔴 Bắt buộc tự tick</span></div>' +
+        '<div class="stat"><b>' + (mustT ? Math.round(mustD / mustT * 100) : 0) + '%</b><span>mục Bắt buộc đã tự tick</span></div>' +
         '<div class="stat"><b>' + Object.keys(L3.store.get().interview).length + '</b><span>câu phỏng vấn đã luyện</span></div></div>';
-      h += '<div class="table-wrap"><table class="prog"><thead><tr><th>Checkpoint</th><th>Trạng thái</th><th>🔴 Bắt buộc</th><th>🟡 Nên biết</th><th>🛠️ Lab</th><th>Quiz tốt nhất</th></tr></thead><tbody>';
+      h += '<div class="table-wrap"><table class="prog"><thead><tr><th>Checkpoint</th><th>Trạng thái</th><th>Bắt buộc</th><th>Nên biết</th><th>Lab</th><th>Quiz tốt nhất</th></tr></thead><tbody>';
       arr.forEach(function (x) {
         var g = x.s.groups, q = x.s.quiz;
         function c(k) { return g[k] ? g[k].done + '/' + g[k].total : '—'; }
         h += '<tr><td><a href="#/m/' + x.m.id + '">CP' + x.m.num + ' · ' + esc(x.m.title) + '</a></td>' +
-          '<td><span class="chip sm st-' + x.s.status + '">' + STATUS[x.s.status][0] + ' ' + STATUS[x.s.status][1] + '</span></td>' +
+          '<td><span class="chip sm st-' + x.s.status + '">' + statusHTML(x.s.status) + '</span></td>' +
           '<td>' + c('must') + '</td><td>' + c('should') + '</td><td>' + c('lab') + '</td>' +
           '<td>' + (q && q.best ? Math.round(q.best.pct * 100) + '% <small class="muted">(BB ' + Math.round((q.bestMust || 0) * 100) + '%, ' + q.attempts + ' lần)</small>' : '—') + '</td></tr>';
       });
       h += '</tbody></table></div>';
       h += '<div class="actions">' +
-        '<button type="button" class="btn primary" data-pa="copy">📋 Sao chép báo cáo (dán vào Teams/Sheet)</button>' +
-        '<button type="button" class="btn" data-pa="download">⬇️ Tải file tiến độ (.json)</button>' +
-        '<label class="btn">⬆️ Nhập file tiến độ<input type="file" accept="application/json,.json" data-pa="import" hidden></label>' +
-        '<button type="button" class="btn danger" data-pa="reset">🗑️ Xoá toàn bộ tiến độ</button></div>' +
+        '<button type="button" class="btn primary" data-pa="copy">' + ico('copy') + 'Sao chép báo cáo</button>' +
+        '<button type="button" class="btn" data-pa="download">' + ico('download') + 'Tải file tiến độ</button>' +
+        '<label class="btn">' + ico('upload') + 'Nhập file tiến độ<input type="file" accept="application/json,.json" data-pa="import" hidden></label>' +
+        '<button type="button" class="btn danger" data-pa="reset">' + ico('trash-2') + 'Xoá toàn bộ tiến độ</button></div>' +
         '<pre class="report" hidden></pre>';
       el.innerHTML = h;
       el.onclick = function (e) {
@@ -569,7 +631,7 @@
           var text = reportText(arr);
           var pre = $('.report', el);
           pre.textContent = text; pre.hidden = false;
-          copyText(text).then(function () { flashBtn(b, '✅ Đã sao chép'); }, function () { flashBtn(b, 'Hãy chép thủ công bên dưới'); });
+          copyText(text).then(function () { flashBtn(b, 'Đã sao chép'); }, function () { flashBtn(b, 'Hãy chép thủ công bên dưới', false); });
         } else if (act === 'download') {
           var blob = new Blob([L3.store.exportJSON()], { type: 'application/json' });
           var a = document.createElement('a');
@@ -596,14 +658,14 @@
   }
 
   function renderProgress() {
-    $('#view').innerHTML = '<div class="prose"><h1>📈 Tiến độ của tôi</h1>' +
+    $('#view').innerHTML = '<div class="prose"><h1>' + ico('trending-up') + 'Tiến độ của tôi</h1>' +
       '<p class="lead">Mọi thứ lưu trên trình duyệt này (không gửi đi đâu). Trước mỗi buổi checkpoint, bấm <b>Sao chép báo cáo</b> và dán vào Google Sheet/Teams cho mentor.</p>' +
       '<h2 id="ho-so">Hồ sơ</h2><div class="directive" data-directive="profile"></div>' +
       '<h2 id="bang-tien-do">Bảng tiến độ theo checkpoint</h2><div class="directive" data-directive="progress"></div>' +
-      '<div class="callout callout-note"><div class="box-head"><span class="ico">📝</span><span>Trạng thái được tính thế nào?</span></div><div class="box-body">' +
-      '<ul><li><b>◐ Đang học</b>: đã tick ít nhất 1 mục hoặc đã làm quiz.</li>' +
-      '<li><b>● Sẵn sàng checkpoint</b>: tick đủ mục 🔴 Bắt buộc + Definition of Done của lab + quiz đạt ≥ 80% câu Bắt buộc.</li>' +
-      '<li><b>✔ Đã qua checkpoint</b>: tick đủ "Cổng checkpoint" cuối trang module (gồm cả mục <i>Mentor đã xác nhận</i>).</li></ul></div></div></div>';
+      '<div class="callout callout-note"><div class="box-head">' + ico('notebook-pen') + '<span>Trạng thái được tính thế nào?</span></div><div class="box-body">' +
+      '<ul><li><b>' + statusHTML('doing') + '</b>: đã tick ít nhất 1 mục hoặc đã làm quiz.</li>' +
+      '<li><b>' + statusHTML('ready') + '</b>: tick đủ mục Bắt buộc + Definition of Done của lab + quiz đạt ≥ 80% câu Bắt buộc.</li>' +
+      '<li><b>' + statusHTML('verified') + '</b>: tick đủ "Cổng checkpoint" cuối trang module (gồm cả mục <i>Mentor đã xác nhận</i>).</li></ul></div></div></div>';
     setTOC([]);
     document.title = 'Tiến độ của tôi · ' + site.title;
     return mountDirectives($('#view'), {});
@@ -617,14 +679,14 @@
   }
 
   function filterUI(prefix, arr, extra) {
-    var h = '<div class="filters"><div class="f-row"><span class="f-label">Checkpoint:</span>';
+    var h = '<div class="filters"><div class="f-row"><span class="f-label">Checkpoint</span>';
     arr.forEach(function (x) {
       h += '<label class="f-chip"><input type="checkbox" data-' + prefix + '-mod="' + x.m.id + '" checked> CP' + x.m.num + ' ' + esc(x.m.title) + '</label>';
     });
-    h += '</div><div class="f-row"><span class="f-label">Cấp độ:</span>' +
-      '<label class="f-chip"><input type="checkbox" data-' + prefix + '-tier="must" checked> 🔴 Bắt buộc</label>' +
-      '<label class="f-chip"><input type="checkbox" data-' + prefix + '-tier="should" checked> 🟡 Nên biết</label>' +
-      '<label class="f-chip"><input type="checkbox" data-' + prefix + '-tier="could"> 🟢 Mở rộng</label>' + (extra || '') + '</div></div>';
+    h += '</div><div class="f-row"><span class="f-label">Cấp độ</span>' +
+      '<label class="f-chip"><input type="checkbox" data-' + prefix + '-tier="must" checked>' + ico('flag', 'c-must') + 'Bắt buộc</label>' +
+      '<label class="f-chip"><input type="checkbox" data-' + prefix + '-tier="should" checked>' + ico('star', 'c-should') + 'Nên biết</label>' +
+      '<label class="f-chip"><input type="checkbox" data-' + prefix + '-tier="could">' + ico('sprout', 'c-could') + 'Mở rộng</label>' + (extra || '') + '</div></div>';
     return h;
   }
 
@@ -638,10 +700,10 @@
   function renderReview() {
     return loadAllQuizzes().then(function (arr) {
       var total = arr.reduce(function (s, x) { return s + (x.d.questions || []).length; }, 0);
-      $('#view').innerHTML = '<div class="prose"><h1>🧠 Ôn tập trắc nghiệm</h1>' +
+      $('#view').innerHTML = '<div class="prose"><h1>' + ico('brain') + 'Ôn tập trắc nghiệm</h1>' +
         '<p class="lead">Trộn câu hỏi từ nhiều checkpoint để ôn ngắt quãng (spaced practice) — hiệu quả hơn học dồn. Ngân hàng hiện có <b>' + total + '</b> câu.</p>' +
         filterUI('rv', arr, '<label class="f-chip">Số câu <select data-rv-n><option>10</option><option selected>15</option><option>25</option><option value="999">Tất cả</option></select></label>') +
-        '<div class="actions"><button type="button" class="btn primary" data-rv-start>▶ Bắt đầu ôn tập</button></div>' +
+        '<div class="actions"><button type="button" class="btn primary" data-rv-start>' + ico('play') + 'Bắt đầu ôn tập</button></div>' +
         '<div class="quiz-host" id="reviewHost"></div></div>';
       setTOC([]);
       document.title = 'Ôn tập · ' + site.title;
@@ -672,10 +734,10 @@
   function renderInterview() {
     return loadAllQuizzes().then(function (arr) {
       var total = arr.reduce(function (s, x) { return s + (x.d.interview || []).length; }, 0);
-      $('#view').innerHTML = '<div class="prose"><h1>🎤 Luyện phỏng vấn checkpoint</h1>' +
+      $('#view').innerHTML = '<div class="prose"><h1>' + ico('mic') + 'Luyện phỏng vấn checkpoint</h1>' +
         '<p class="lead">Mentor không hỏi hết checklist mà chọn vài câu trọng yếu và hỏi đào sâu. Luyện trả lời thành tiếng theo <a href="#/p/how">khung 5 ý</a>: khái niệm → định nghĩa → khi nào áp dụng → ví dụ → bạn đã áp dụng ở đâu. Ngân hàng: <b>' + total + '</b> câu.</p>' +
         filterUI('iv', arr) +
-        '<div class="actions"><button type="button" class="btn primary" data-iv-start>▶ Bốc câu hỏi ngẫu nhiên</button></div>' +
+        '<div class="actions"><button type="button" class="btn primary" data-iv-start>' + ico('play') + 'Bốc câu hỏi ngẫu nhiên</button></div>' +
         '<div id="ivHost"></div></div>';
       setTOC([]);
       document.title = 'Luyện phỏng vấn · ' + site.title;
@@ -779,7 +841,7 @@
   function renderSearch(q) {
     $('#q').value = q || '';
     return search(q || '').then(function (res) {
-      var h = '<div class="prose"><h1>🔎 Kết quả tìm kiếm</h1><p class="lead">Từ khoá: <b>' + esc(q || '') + '</b> — ' + res.length + ' kết quả.</p><div class="results">';
+      var h = '<div class="prose"><h1>' + ico('search') + 'Kết quả tìm kiếm</h1><p class="lead">Từ khoá: <b>' + esc(q || '') + '</b> — ' + res.length + ' kết quả.</p><div class="results">';
       res.forEach(function (r) {
         h += '<a class="result" href="#' + r.route + '"><div class="r-title">' + esc(r.title) + (r.head && r.head !== r.title ? ' › ' + esc(r.head) : '') + '</div><div class="r-snip">' + hl(r.snip, q) + '</div></a>';
       });
@@ -792,6 +854,10 @@
 
   function setupSearch() {
     var input = $('#q'), pop = $('#searchPop'), timer = null, sel = -1;
+    var full = input.placeholder, narrow = window.matchMedia('(max-width: 560px)');
+    function fitPlaceholder() { input.placeholder = narrow.matches ? 'Tìm…' : full; }
+    fitPlaceholder();
+    if (narrow.addEventListener) narrow.addEventListener('change', fitPlaceholder);
     function close() { pop.hidden = true; sel = -1; }
     function show(res, q) {
       if (!q.trim()) return close();
@@ -842,11 +908,13 @@
       ta.remove();
     });
   }
-  function flashBtn(b, text) {
-    var old = b.getAttribute('data-old') || b.textContent;
-    b.setAttribute('data-old', old);
-    b.textContent = text;
-    setTimeout(function () { b.textContent = old; }, 1600);
+  function flashBtn(b, text, ok) {
+    // chỉ đổi chữ + icon, giữ bề rộng để nút không nhảy
+    if (!b._html) b._html = b.innerHTML;
+    b.style.minWidth = b.offsetWidth + 'px';
+    b.innerHTML = ico(ok === false ? 'x' : 'check') + '<span>' + esc(text) + '</span>';
+    clearTimeout(b._t);
+    b._t = setTimeout(function () { b.innerHTML = b._html; b._html = null; b.style.minWidth = ''; }, 1600);
   }
 
   function setTheme(t) {
@@ -867,9 +935,11 @@
       var copy = e.target.closest('.copy');
       if (copy) {
         var code = copy.closest('.code').querySelector('code');
-        copyText(code.textContent).then(function () { flashBtn(copy, 'Đã chép ✓'); }, function () { flashBtn(copy, 'Không chép được'); });
+        copyText(code.textContent).then(function () { flashBtn(copy, 'Đã chép'); }, function () { flashBtn(copy, 'Không chép được', false); });
         return;
       }
+      var z = e.target.closest('[data-zoom]');
+      if (z) { openZoom(z); return; }
       var t = e.target.closest('[data-toc]');
       if (t) {
         e.preventDefault();
@@ -886,6 +956,9 @@
       if (document.body.classList.contains('menu-open')) closeMenu(); else openMenu();
     });
     $('#scrim').addEventListener('click', closeMenu);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { closeMenu(); $('#menuBtn').focus(); }
+    });
     window.addEventListener('hashchange', route);
   }
 

@@ -19,40 +19,40 @@
         {
           "route": "/",
           "title": "Trang chủ",
-          "icon": "🏠"
+          "icon": "house"
         },
         {
           "route": "/p/plan",
           "title": "Lộ trình 4 tuần",
-          "icon": "🗓️"
+          "icon": "calendar-days"
         },
         {
           "route": "/p/setup",
           "title": "Tuần 0 · Chuẩn bị",
-          "icon": "🧰"
+          "icon": "toolbox"
         },
         {
           "route": "/p/how",
           "title": "Cách học & đánh giá",
-          "icon": "🧭"
+          "icon": "compass"
         }
       ]
     },
     {
-      "section": "01 · Prompt & Skill",
+      "section": "Prompt & Skill",
       "modules": [
         "cp1",
         "cp2"
       ]
     },
     {
-      "section": "02 · Tool Calling & MCP",
+      "section": "Tool Calling & MCP",
       "modules": [
         "cp3"
       ]
     },
     {
-      "section": "03 · Agent · Multi-agent · Orchestrator",
+      "section": "Agent · Multi-agent · Orchestrator",
       "modules": [
         "cp4",
         "cp5",
@@ -60,7 +60,7 @@
       ]
     },
     {
-      "section": "04 · Workflow · Harness · RAG",
+      "section": "Workflow · Harness · RAG",
       "modules": [
         "cp7",
         "cp8",
@@ -73,27 +73,27 @@
         {
           "route": "/p/project",
           "title": "Mock Project",
-          "icon": "🚀"
+          "icon": "rocket"
         },
         {
           "route": "/p/gateway",
           "title": "6 lưới an toàn",
-          "icon": "🛡️"
+          "icon": "shield-check"
         },
         {
           "route": "/review",
           "title": "Ôn tập trắc nghiệm",
-          "icon": "🧠"
+          "icon": "brain"
         },
         {
           "route": "/interview",
           "title": "Luyện phỏng vấn",
-          "icon": "🎤"
+          "icon": "mic"
         },
         {
           "route": "/progress",
           "title": "Tiến độ của tôi",
-          "icon": "📈"
+          "icon": "trending-up"
         }
       ]
     },
@@ -103,17 +103,17 @@
         {
           "route": "/p/mentor",
           "title": "Mentor Kit",
-          "icon": "🧑‍🏫"
+          "icon": "presentation"
         },
         {
           "route": "/p/glossary",
           "title": "Thuật ngữ",
-          "icon": "📖"
+          "icon": "book-open"
         },
         {
           "route": "/p/resources",
           "title": "Tài liệu & công cụ",
-          "icon": "🔗"
+          "icon": "link"
         }
       ]
     }
@@ -160,7 +160,7 @@
     {
       "id": "cp1",
       "num": 1,
-      "icon": "✍️",
+      "icon": "pen-line",
       "title": "Prompting",
       "subtitle": "Chỉ dẫn rõ ràng, có hợp đồng đầu ra, kiểm chứng được và chống injection",
       "category": "Building block",
@@ -174,7 +174,7 @@
     {
       "id": "cp2",
       "num": 2,
-      "icon": "🧩",
+      "icon": "puzzle",
       "title": "Skill",
       "subtitle": "Đóng gói quy trình chuyên môn thành năng lực tái sử dụng (SKILL.md)",
       "category": "Building block",
@@ -188,7 +188,7 @@
     {
       "id": "cp3",
       "num": 3,
-      "icon": "🔌",
+      "icon": "plug",
       "title": "Tool Calling & MCP",
       "subtitle": "Cho model “tay chân” an toàn: schema, MCP, phân quyền",
       "category": "Building block",
@@ -202,7 +202,7 @@
     {
       "id": "cp4",
       "num": 4,
-      "icon": "🤖",
+      "icon": "bot",
       "title": "Agent",
       "subtitle": "Vòng lặp tự chủ có giới hạn: stop reason, state, guardrail, subagent, trace",
       "category": "Runtime pattern",
@@ -216,7 +216,7 @@
     {
       "id": "cp5",
       "num": 5,
-      "icon": "👥",
+      "icon": "users",
       "title": "Multi-agent",
       "subtitle": "Nhiều agent chạy song song, cách ly, có hợp đồng giao việc và hợp nhất kết quả",
       "category": "Runtime pattern",
@@ -230,7 +230,7 @@
     {
       "id": "cp6",
       "num": 6,
-      "icon": "🎼",
+      "icon": "network",
       "title": "Orchestrator",
       "subtitle": "Điều phối: chọn pattern, ngân sách & retry, evaluator và tổng hợp",
       "category": "Runtime pattern",
@@ -244,7 +244,7 @@
     {
       "id": "cp7",
       "num": 7,
-      "icon": "🔀",
+      "icon": "workflow",
       "title": "Workflow",
       "subtitle": "Luồng định sẵn có cổng kiểm tra — đưa giải pháp GenAI vào dùng thật",
       "category": "Runtime pattern",
@@ -258,7 +258,7 @@
     {
       "id": "cp8",
       "num": 8,
-      "icon": "🧰",
+      "icon": "layers",
       "title": "Harness",
       "subtitle": "Lớp runtime bao quanh model: vòng lặp, tool, quyền, giới hạn, nhật ký",
       "category": "Infrastructure",
@@ -272,7 +272,7 @@
     {
       "id": "cp9",
       "num": 9,
-      "icon": "📚",
+      "icon": "library",
       "title": "RAG",
       "subtitle": "Truy xuất bằng chứng, trả lời có trích dẫn, biết nói “không tìm thấy”",
       "category": "Building block",

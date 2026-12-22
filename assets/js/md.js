@@ -39,18 +39,33 @@
     return String(s).replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, function (m) { return UNESC[m]; });
   }
 
+  /* ------------------------------------------------------------------ icon */
+  // icons.js là tuỳ chọn: thiếu nó thì emoji trong nội dung vẫn hiển thị bình thường.
+  function ico(name, cls) { return L3.icon ? L3.icon(name, cls) : ''; }
+  function iconize(html) { return L3.iconize ? L3.iconize(html) : html; }
+
+  var TIER = {
+    must: { icon: 'flag', label: 'Bắt buộc' },
+    should: { icon: 'star', label: 'Nên biết' },
+    could: { icon: 'sprout', label: 'Mở rộng' }
+  };
+  var TIER_MARK = { '🔴': 'must', '🟡': 'should', '🟢': 'could' };
+  function tierPill(t) {
+    var x = TIER[t];
+    return x ? '<span class="tier-pill tier-' + t + '">' + ico(x.icon) + x.label + '</span>' : '';
+  }
+
   /* ------------------------------------------------------------------ inline */
-  var TIER_INLINE = { must: '🔴 Bắt buộc', should: '🟡 Nên biết', could: '🟢 Mở rộng' };
 
   function emph(s) {
-    s = s.replace(/\{(must|should|could)\}/g, function (m, t) {
-      return '<span class="tier-pill tier-' + t + '">' + TIER_INLINE[t] + '</span>';
-    });
+    s = s.replace(/\{(must|should|could)\}/g, function (m, t) { return tierPill(t); });
     s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^\w*])\*(?=\S)([^*\n]*?\S)\*(?![\w*])/g, '$1<em>$2</em>');
     s = s.replace(/(^|[^\w])_(?=\S)([^_\n]*?\S)_(?!\w)/g, '$1<em>$2</em>');
     s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, '<del>$1</del>');
-    return s;
+    // ký hiệu cấp độ đứng một mình ("xong phần 🔴 của CP3") → nhãn có chữ cho dễ hiểu
+    s = s.replace(/(🔴|🟡|🟢)(?!\s?(?:<strong>)?(?:Bắt|Nên|Mở))/g, function (m) { return tierPill(TIER_MARK[m]); });
+    return iconize(s);
   }
 
   function inline(src) {
@@ -178,7 +193,7 @@
     return (
       '<div class="code"><div class="code-head"><span class="code-lang">' + esc(l) + '</span>' +
       (info ? '<span class="code-title">' + esc(info) + '</span>' : '') +
-      '<button class="copy" type="button" title="Sao chép">Sao chép</button></div>' +
+      '<button class="copy" type="button" title="Sao chép đoạn này">' + ico('copy') + '<span>Sao chép</span></button></div>' +
       '<pre><code class="lang-' + esc(l) + '">' + highlight(code, l) + '</code></pre></div>'
     );
   }
@@ -240,22 +255,22 @@
 
   var GROUP_TYPES = { must: 1, should: 1, could: 1, lab: 1, gate: 1 };
   var CONTAINERS = {
-    must: { tier: true, label: '🔴 BẮT BUỘC', def: 'Thiếu là chưa qua checkpoint' },
-    should: { tier: true, label: '🟡 NÊN BIẾT', def: 'Biết là vững L3+' },
-    could: { tier: true, label: '🟢 MỞ RỘNG', def: 'Dành cho người tiến nhanh / chuẩn bị làm mentor' },
-    tip: { cls: 'callout callout-tip', icon: '💡', def: 'Mẹo' },
-    note: { cls: 'callout callout-note', icon: '📝', def: 'Ghi chú' },
-    info: { cls: 'callout callout-note', icon: 'ℹ️', def: 'Thông tin' },
-    warn: { cls: 'callout callout-warn', icon: '⚠️', def: 'Cẩn thận' },
-    danger: { cls: 'callout callout-danger', icon: '⛔', def: 'Không được làm' },
-    example: { cls: 'callout callout-example', icon: '🧪', def: 'Ví dụ' },
-    analogy: { cls: 'callout callout-analogy', icon: '🎯', def: 'Hình dung đời thường' },
-    key: { cls: 'callout callout-key', icon: '🔑', def: 'Ý chính cần nhớ' },
-    lab: { cls: 'lab', icon: '🛠️', def: 'Lab thực hành' },
-    gate: { cls: 'gate', icon: '🚦', def: 'Cổng checkpoint' },
+    must: { tier: true, def: 'Thiếu là chưa qua checkpoint' },
+    should: { tier: true, def: 'Biết là vững L3+' },
+    could: { tier: true, def: 'Dành cho người tiến nhanh / chuẩn bị làm mentor' },
+    tip: { cls: 'callout callout-tip', icon: 'lightbulb', def: 'Mẹo' },
+    note: { cls: 'callout callout-note', icon: 'notebook-pen', def: 'Ghi chú' },
+    info: { cls: 'callout callout-note', icon: 'info', def: 'Thông tin' },
+    warn: { cls: 'callout callout-warn', icon: 'triangle-alert', def: 'Cẩn thận' },
+    danger: { cls: 'callout callout-danger', icon: 'ban', def: 'Không được làm' },
+    example: { cls: 'callout callout-example', icon: 'flask-conical', def: 'Ví dụ' },
+    analogy: { cls: 'callout callout-analogy', icon: 'target', def: 'Hình dung đời thường' },
+    key: { cls: 'callout callout-key', icon: 'key-round', def: 'Ý chính cần nhớ' },
+    lab: { cls: 'lab', icon: 'wrench', def: 'Lab thực hành' },
+    gate: { cls: 'gate', icon: 'badge-check', def: 'Cổng checkpoint' },
     card: { cls: 'card-box', icon: '', def: '' },
     details: { details: 'details', def: 'Xem chi tiết' },
-    answer: { details: 'answer', def: '💡 Gợi ý trả lời' }
+    answer: { details: 'answer', icon: 'lightbulb', def: 'Gợi ý trả lời' }
   };
 
   function container(type, title, inner, ctx) {
@@ -277,19 +292,19 @@
       html = '<div class="box box-' + esc(type) + '">' + blocks(inner, ctx) + '</div>';
     } else if (spec.details) {
       html =
-        '<details class="' + spec.details + '"><summary>' + inline(title || spec.def) + '</summary>' +
+        '<details class="' + spec.details + '"><summary>' + ico('chevron-right', 'chev') + '<span>' + inline(title || spec.def) + '</span></summary>' +
         '<div class="details-body">' + blocks(inner, ctx) + '</div></details>';
     } else if (spec.tier) {
       html =
         '<section class="tier tier-' + type + '" data-tier="' + type + '"><header class="tier-head">' +
-        '<span class="tier-label">' + spec.label + '</span><span class="tier-sub">' + inline(title || spec.def) +
+        '<span class="tier-label">' + ico(TIER[type].icon) + TIER[type].label + '</span><span class="tier-sub">' + inline(title || spec.def) +
         '</span><span class="tier-count" data-count="' + type + '"></span></header><div class="tier-body">' +
         blocks(inner, ctx) + '</div></section>';
     } else {
       var head = title || spec.def;
       html =
         '<div class="' + spec.cls + '">' +
-        (head ? '<div class="box-head">' + (spec.icon ? '<span class="ico">' + spec.icon + '</span>' : '') +
+        (head ? '<div class="box-head">' + (spec.icon ? ico(spec.icon) : '') +
           '<span>' + inline(head) + '</span></div>' : '') +
         '<div class="box-body">' + blocks(inner, ctx) + '</div></div>';
     }
@@ -441,7 +456,7 @@
         var id = slugify(text.replace(/[`*_]/g, ''));
         if (ctx.ids[id]) { ctx.ids[id]++; id += '-' + ctx.ids[id]; } else ctx.ids[id] = 1;
         var htmlText = inline(text);
-        if (level >= 2 && level <= 3) ctx.headings.push({ level: level, id: id, text: stripTags(htmlText) });
+        if (level >= 2 && level <= 3) ctx.headings.push({ level: level, id: id, text: stripTags(htmlText).trim() });
         out +=
           '<h' + level + ' id="' + id + '">' + htmlText +
           (level > 1 ? '<a class="anchor" data-anchor="' + id + '" href="#" aria-label="Liên kết tới mục này">#</a>' : '') +
@@ -500,8 +515,11 @@
       }
       var fig = para.length === 1 && para[0].match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"(.*?)")?\)$/);
       if (fig) {
-        out +=
-          '<figure class="fig"><img src="' + esc(fig[2]) + '" alt="' + esc(fig[1]) + '" loading="lazy">' +
+        // Sơ đồ SVG của site: app.js nhúng thẳng vào trang để đổi màu theo giao diện sáng/tối và phóng to được.
+        out += '<figure class="fig">' +
+          (/^assets\/img\/[\w-]+\.svg$/.test(fig[2])
+            ? '<div class="diagram" data-src="' + esc(fig[2]) + '" data-alt="' + esc(fig[1]) + '"></div>'
+            : '<img src="' + esc(fig[2]) + '" alt="' + esc(fig[1]) + '" loading="lazy">') +
           (fig[3] || fig[1] ? '<figcaption>' + inline(fig[3] || fig[1]) + '</figcaption>' : '') + '</figure>';
         continue;
       }
@@ -518,10 +536,10 @@
     var text = String(src).replace(/\r\n?/g, '\n').replace(/\t/g, '    ');
     var title = '';
     var tm = text.match(/^#[ \t]+(.+)$/m);
-    if (tm) title = stripTags(inline(tm[1]));
+    if (tm) title = stripTags(inline(tm[1])).trim();
     var html = blocks(text.split('\n'), ctx);
     return { html: html, headings: ctx.headings, tasks: ctx.tasks, title: title };
   }
 
-  L3.md = { render: render, inline: inline, esc: esc, slugify: slugify, hash: hash, highlight: highlight };
+  L3.md = { render: render, tierPill: tierPill, inline: inline, esc: esc, slugify: slugify, hash: hash, highlight: highlight };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -7,12 +7,13 @@
 (function (root) {
   'use strict';
   var L3 = (root.L3 = root.L3 || {});
-  var TIER = { must: '🔴 Bắt buộc', should: '🟡 Nên biết', could: '🟢 Mở rộng' };
   var KEYS = 'ABCDEFGHIJ';
   var READY = 0.8; // ngưỡng câu Bắt buộc để "sẵn sàng checkpoint"
 
   function md(s) { return L3.md.render(s || '', { page: 'quiz' }).html; }
   function inl(s) { return L3.md.inline(s || ''); }
+  function ico(name, cls) { return L3.icon ? L3.icon(name, cls) : ''; }
+  function pill(t) { return L3.md.tierPill(t); }
   function esc(s) { return L3.md.esc(s == null ? '' : s); }
 
   function shuffle(a) {
@@ -80,7 +81,7 @@
       var multi = q.type === 'multi';
       var h = header();
       h += '<div class="quiz-card" data-tier="' + esc(q.tier) + '">';
-      h += '<div class="quiz-meta"><span class="tier-pill tier-' + esc(q.tier) + '">' + (TIER[q.tier] || '') + '</span>';
+      h += '<div class="quiz-meta">' + pill(q.tier) + '';
       if (opts.showModule && q._module) h += '<span class="quiz-mod">' + esc(q._module) + '</span>';
       h += '<span class="quiz-kind">' + (multi ? 'Chọn TẤT CẢ đáp án đúng' : 'Chọn 1 đáp án') + '</span></div>';
       h += '<div class="quiz-q">' + md(q.q) + '</div><div class="quiz-opts" role="listbox">';
@@ -101,17 +102,17 @@
       if (done) {
         h +=
           '<div class="quiz-fb ' + (st.ok[st.idx] ? 'ok' : 'no') + '"><div class="fb-head">' +
-          (st.ok[st.idx] ? '✅ Chính xác!' : '❌ Chưa đúng') + '</div>' + md(q.explain) + '</div>';
+          (st.ok[st.idx] ? ico('circle-check') + 'Chính xác!' : ico('circle-x') + 'Chưa đúng') + '</div>' + md(q.explain) + '</div>';
       }
       h += '</div><div class="quiz-actions">';
-      h += '<button type="button" class="btn ghost" data-act="prev"' + (st.idx === 0 ? ' disabled' : '') + '>← Câu trước</button>';
+      h += '<button type="button" class="btn ghost" data-act="prev"' + (st.idx === 0 ? ' disabled' : '') + '>' + ico('arrow-left') + 'Câu trước</button>';
       if (!done) {
         h += '<button type="button" class="btn primary" data-act="check"' + (sel.length ? '' : ' disabled') + '>Kiểm tra <kbd>Enter</kbd></button>';
       } else {
         var last = st.idx === st.qs.length - 1;
         var allDone = st.done.every(Boolean);
         h += '<button type="button" class="btn primary" data-act="next">' +
-          (last ? (allDone ? 'Xem kết quả →' : 'Câu chưa làm →') : 'Câu tiếp →') + ' <kbd>Enter</kbd></button>';
+          (last ? (allDone ? 'Xem kết quả' : 'Câu chưa làm') : 'Câu tiếp') + ico('arrow-right') + '<kbd>Enter</kbd></button>';
       }
       h += '</div>';
       el.innerHTML = h;
@@ -135,11 +136,11 @@
       var h = '<div class="quiz-summary">';
       h += '<div class="score-ring" style="--p:' + Math.round(p * 100) + '"><span>' + pct(p) + '</span></div>';
       h += '<div class="score-text"><div class="score-main">Đúng <b>' + correct + '/' + total + '</b> câu</div>';
-      if (mustT) h += '<div>Câu 🔴 Bắt buộc: <b>' + mustC + '/' + mustT + '</b> (' + pct(mp) + ')</div>';
+      if (mustT) h += '<div>Câu Bắt buộc: <b>' + mustC + '/' + mustT + '</b> (' + pct(mp) + ')</div>';
       h += '<div class="verdict ' + (ready ? 'ok' : 'no') + '">' +
         (ready
-          ? '✅ Đạt ngưỡng tự kiểm tra (≥ 80% câu Bắt buộc). Hãy nộp evidence lab và hẹn mentor verify.'
-          : '🔁 Chưa đạt 80% câu Bắt buộc — đọc lại các phần liên quan rồi làm lại (câu hỏi sẽ được xáo trộn).') +
+          ? ico('circle-check') + '<span>Đạt ngưỡng tự kiểm tra (≥ 80% câu Bắt buộc). Hãy nộp evidence lab và hẹn mentor verify.</span>'
+          : ico('refresh-cw') + '<span>Chưa đạt 80% câu Bắt buộc — đọc lại các phần liên quan rồi làm lại (câu hỏi sẽ được xáo trộn).</span>') +
         '</div></div>';
       var wrong = [];
       st.qs.forEach(function (q, i) { if (!st.ok[i]) wrong.push(i); });
@@ -150,12 +151,12 @@
           var plain = String(q.q).replace(/```[\s\S]*?```/g, ' [code] ').replace(/[`*_>#]/g, '').trim();
           if (plain.length > 140) plain = plain.slice(0, 137) + '…';
           h += '<li><button type="button" class="link" data-goto="' + i + '">' + esc(plain) + '</button> ' +
-            '<span class="tier-pill tier-' + esc(q.tier) + '">' + (TIER[q.tier] || '') + '</span></li>';
+            '' + pill(q.tier) + '</li>';
         });
         h += '</ol></div>';
       }
       h += '<div class="quiz-actions"><button type="button" class="btn" data-act="review">Xem lại từ đầu</button>' +
-        '<button type="button" class="btn primary" data-act="restart">Làm lại (xáo trộn)</button></div></div>';
+        '<button type="button" class="btn primary" data-act="restart">' + ico('refresh-cw') + 'Làm lại (xáo trộn)</button></div></div>';
       el.innerHTML = header() + h;
     }
 
@@ -229,13 +230,13 @@
     var h = '<div class="iv-list">';
     items.forEach(function (it, i) {
       h += '<div class="iv-card" data-tier="' + esc(it.tier) + '">';
-      h += '<div class="iv-top"><span class="iv-n">Q' + (i + 1) + '</span><span class="tier-pill tier-' + esc(it.tier) + '">' + (TIER[it.tier] || '') + '</span></div>';
+      h += '<div class="iv-top"><span class="iv-n">Q' + (i + 1) + '</span>' + pill(it.tier) + '</div>';
       h += '<div class="iv-q">' + inl(it.q) + '</div>';
       if ((it.look && it.look.length) || it.followup || it.evidence) {
-        h += '<details class="iv-look"><summary>Câu trả lời tốt cần có…</summary><div class="details-body">';
+        h += '<details class="iv-look"><summary>' + ico('chevron-right', 'chev') + '<span>Câu trả lời tốt cần có…</span></summary><div class="details-body">';
         if (it.look && it.look.length) h += '<ul>' + it.look.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join('') + '</ul>';
-        if (it.followup) h += '<p class="iv-follow"><b>🔎 Hỏi đào sâu:</b> ' + inl(it.followup) + '</p>';
-        if (it.evidence) h += '<p class="iv-evidence"><b>📎 Mentor xem:</b> ' + inl(it.evidence) + '</p>';
+        if (it.followup) h += '<p class="iv-follow"><b>' + ico('search') + 'Hỏi đào sâu:</b> ' + inl(it.followup) + '</p>';
+        if (it.evidence) h += '<p class="iv-evidence"><b>' + ico('paperclip') + 'Mentor xem:</b> ' + inl(it.evidence) + '</p>';
         h += '</div></details>';
       }
       h += '</div>';
@@ -251,6 +252,8 @@
     var deck = shuffle(pool);
     var i = 0, timer = null, t0 = 0, revealed = false;
 
+    var RATE = ['', ico('frown') + 'Chưa được', ico('meh') + 'Tạm', ico('smile') + 'Tốt'];
+
     function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
     function fmt(s) { var m = Math.floor(s / 60); s = s % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
 
@@ -261,21 +264,21 @@
       var rated = L3.store ? L3.store.get().interview[it.id] : null;
       revealed = false;
       var h = '<div class="ivp">';
-      h += '<div class="ivp-top"><span class="tier-pill tier-' + esc(it.tier) + '">' + (TIER[it.tier] || '') + '</span>' +
+      h += '<div class="ivp-top">' + pill(it.tier) + '' +
         (it._module ? '<span class="quiz-mod">' + esc(it._module) + '</span>' : '') +
-        '<span class="ivp-timer" title="Thời gian suy nghĩ + trả lời (gợi ý ≤ 2 phút)">⏱ 0:00</span></div>';
+        '<span class="ivp-timer" title="Thời gian suy nghĩ + trả lời (gợi ý ≤ 2 phút)">' + ico('timer') + '<span>0:00</span></span></div>';
       h += '<div class="ivp-q">' + inl(it.q) + '</div>';
       h += '<p class="muted small">Hãy trả lời <b>thành tiếng</b> (hoặc viết nháp) theo khung 5 ý: khái niệm → định nghĩa → khi nào áp dụng → ví dụ → bạn đã áp dụng ở đâu trong mock project. Rồi mới bấm xem gợi ý.</p>';
       h += '<div class="ivp-look" hidden><ul>' + (it.look || []).map(function (x) { return '<li>' + inl(x) + '</li>'; }).join('') + '</ul>' +
-        (it.followup ? '<p class="iv-follow"><b>🔎 Mentor có thể hỏi tiếp:</b> ' + inl(it.followup) + '</p>' : '') + '</div>';
+        (it.followup ? '<p class="iv-follow"><b>' + ico('search') + 'Mentor có thể hỏi tiếp:</b> ' + inl(it.followup) + '</p>' : '') + '</div>';
       h += '<div class="quiz-actions">' +
         '<button type="button" class="btn" data-act="reveal">Xem ý chính</button>' +
-        '<span class="ivp-rate">Tự đánh giá: ' +
-        '<button type="button" class="btn sm" data-rate="3">😀 Tốt</button>' +
-        '<button type="button" class="btn sm" data-rate="2">😐 Tạm</button>' +
-        '<button type="button" class="btn sm" data-rate="1">😟 Chưa được</button></span>' +
-        '<button type="button" class="btn primary" data-act="next">Câu khác →</button></div>';
-      if (rated) h += '<p class="muted small">Lần trước bạn tự chấm: ' + ['', '😟 Chưa được', '😐 Tạm', '😀 Tốt'][rated.r] + '</p>';
+        '<span class="ivp-rate"><span>Tự đánh giá</span>' +
+        '<button type="button" class="btn sm" data-rate="3">' + RATE[3] + '</button>' +
+        '<button type="button" class="btn sm" data-rate="2">' + RATE[2] + '</button>' +
+        '<button type="button" class="btn sm" data-rate="1">' + RATE[1] + '</button></span>' +
+        '<button type="button" class="btn primary" data-act="next">Câu khác' + ico('arrow-right') + '</button></div>';
+      if (rated) h += '<p class="muted small">Lần trước bạn tự chấm: ' + RATE[rated.r] + '</p>';
       h += '</div>';
       el.innerHTML = h;
       t0 = Date.now();
@@ -283,7 +286,7 @@
       timer = setInterval(function () {
         if (!document.body.contains(tEl)) return stopTimer();
         var s = Math.round((Date.now() - t0) / 1000);
-        tEl.textContent = '⏱ ' + fmt(s);
+        tEl.lastChild.textContent = fmt(s);
         tEl.classList.toggle('over', s > 120);
       }, 1000);
     }

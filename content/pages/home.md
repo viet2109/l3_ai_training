@@ -12,12 +12,15 @@ Cho người đã ở **L2c**: viết prompt tốt, đã dùng hoặc tạo skil
 
 :::cols
 **🧠 Hiểu điểm mấu chốt của từng mốc**
+
 Giải thích được *khái niệm → định nghĩa → khi nào dùng → ví dụ → đã áp dụng thế nào* cho 9 checkpoint của roadmap chính thức.
 +++
 **🛠️ Thực hành từng mốc riêng lẻ**
+
 Mỗi checkpoint có một **lab nhỏ** chạy trên máy cá nhân (Node.js), không cần cloud, phần lớn không tốn tiền API.
 +++
 **🚀 Tích hợp vào một mock project**
+
 Từ tuần 1, mỗi người chọn **một bài toán thật** và đắp dần từng mốc vào. Cuối chương trình: **demo + phỏng vấn 1-1** với mentor.
 :::
 

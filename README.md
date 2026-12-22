@@ -12,6 +12,8 @@ Site học + thực hành đi kèm lộ trình chính thức L3+ (CP1 → CP9): 
 | Một file offline | `node tools/build-single.mjs` → mở `dist/l3-companion.html` bằng trình duyệt | Gửi cho người khác, không cần mạng |
 | GitHub Pages | Settings → Pages → Deploy from branch → `main` / root | Chia sẻ qua link (repo **private** nếu chỉ dùng nội bộ nhóm) |
 
+Icon [Lucide](https://lucide.dev) và font Be Vietnam Pro nằm sẵn trong repo (giấy phép: [assets/LICENSES.md](assets/LICENSES.md)), xem offline được.
+
 Không cần build, không cần `npm install` cho site. Tiến độ (checklist, điểm quiz, checkpoint đã xác nhận) lưu trong `localStorage` của trình duyệt; trang **Tiến độ** có nút xuất/nhập JSON để chuyển máy.
 
 ## Lab
@@ -33,14 +35,15 @@ content/modules/cpN-*.md   Nội dung 9 checkpoint
 content/quizzes/cpN.json   Trắc nghiệm + câu hỏi phỏng vấn
 content/pages/*.md         Lộ trình, Tuần 0, mock project, gateway, mentor kit, thuật ngữ, tài nguyên
 labs/                      Lab chạy local (Node ≥ 20)
-tools/                     serve, build-single, check-content, diagrams
+tools/                     serve, build-single, check-content, diagrams, icons
 ```
 
 ## Sửa nội dung
 
 1. Sửa file Markdown/JSON trong `content/`.
 2. `node tools/check-content.mjs`: kiểm tra container `:::` đóng đủ, ảnh/link nội bộ đúng, quiz hợp lệ.
-3. Sơ đồ SVG sinh từ `tools/diagrams.mjs` (`node tools/diagrams.mjs`), không sửa tay file trong `assets/img/`.
+3. Sơ đồ SVG sinh từ `tools/diagrams.mjs` (`node tools/diagrams.mjs`), không sửa tay file trong `assets/img/`. Màu lấy từ biến CSS nên tự đổi theo giao diện sáng/tối.
+4. Emoji trong Markdown (🔴 📖 🛠️ ✅…) được đổi thành icon Lucide khi hiển thị. Muốn thêm emoji hoặc icon mới: sửa bảng trong `tools/icons.mjs` rồi sinh lại (cách chạy ghi ở đầu file).
 
 ## Quy tắc
 
