@@ -7,7 +7,7 @@ Mục tiêu tuần 0 (**1,5–2 giờ**): máy cá nhân chạy được mọi l
 - [ ] Đọc **quy tắc dữ liệu** bên dưới (bắt buộc, 2 phút)
 - [ ] AI license cá nhân đã kích hoạt; AI coding tool chạy được trong VS Code/terminal
 - [ ] Cài **Git**, **Node.js LTS (≥ 20)**, **VS Code**
-- [ ] Clone repo, chạy `cd labs && npm install && npm run check`: tất cả **✔** (một dòng **⚠** ở CP4 là bài tập chưa làm, bình thường)
+- [ ] **Fork** repo về tài khoản GitHub của mình, clone bản fork, chạy `cd labs && npm install && npm run check`: tất cả **✔** (một dòng **⚠** ở CP4 là bài tập chưa làm, bình thường)
 - [ ] Chạy trang web này ở máy: `node tools/serve.mjs` (hoặc mở link GitHub Pages mentor gửi)
 - [ ] Làm **quiz đầu vào** (15 câu CP1–CP4) ở trang [Ôn tập](#/review), ghi lại điểm
 - [ ] Ghi **2–3 ý tưởng** mock project (xem [Mock Project](#/p/project))
@@ -32,9 +32,11 @@ Chương trình dùng **license cá nhân** và **máy cá nhân**. Vì vậy:
 | **VS Code** | mới nhất | mở được thư mục repo |
 | **AI coding tool** | theo license của bạn | xem mục 2 |
 
-```sh title="Lấy repo và kiểm tra môi trường lab"
-git clone <link-repo-mentor-gửi> l3-companion
-cd l3-companion/labs
+**Lấy repo:** mở [trang repo](https://github.com/viet2109/l3_ai_training), bấm **Fork** để có bản riêng trong tài khoản của bạn, rồi clone **bản fork đó**. Bài làm lab được commit vào bản fork, và mỗi commit là một link evidence để gửi mentor.
+
+```sh title="Clone bản fork và kiểm tra môi trường lab"
+git clone https://github.com/<tên-github-của-bạn>/l3_ai_training
+cd l3_ai_training/labs
 npm install          # cài thư viện cho các lab (MCP SDK, Anthropic SDK…)
 npm run check        # kiểm tra Node, thư viện, dữ liệu mẫu, chạy thử nhanh từng lab
 ```
@@ -42,6 +44,13 @@ npm run check        # kiểm tra Node, thư viện, dữ liệu mẫu, chạy t
 ```sh title="Chạy trang web học ở máy (từ thư mục gốc repo)"
 node tools/serve.mjs     # mở http://localhost:5173
 ```
+
+:::note Hai repo, hai mục đích
+- **Bản fork này** (công khai): chỉ chứa bài làm lab với dữ liệu giả.
+- **Mock project**: tạo một repo **riêng, để private**, và mời mentor làm collaborator (xem [Mock Project](#/p/project)).
+
+Khi mentor cập nhật nội dung: bấm **Sync fork** trên GitHub, rồi chạy `git pull` ở máy.
+:::
 
 :::tip Không có quyền cài đặt?
 Trang web có bản **1 file HTML** (`dist/l3-companion.html`) mở trực tiếp bằng trình duyệt, không cần server. Lab thì vẫn cần Node.js.

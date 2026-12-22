@@ -104,4 +104,4 @@ Chương trình khuyến khích **mentor và mentee cùng tinh chỉnh** roadmap
 - Thời gian thực tế so với ước lượng (cột "giờ" trên mỗi module)?
 - Câu hỏi nào mentee hay trả lời sai → thêm vào quiz hoặc sửa phần giải thích.
 
-Nội dung trang nằm ở `content/` (Markdown + JSON), sửa trực tiếp được: xem `README.md` của repo, mục *Đóng góp nội dung*. Mentee qua chương trình có thể làm **mentor batch sau** (Q2/2027): các mục 🟢 và trang này là bước chuẩn bị.
+Nội dung trang nằm ở `content/` (Markdown + JSON), sửa trực tiếp được: xem `README.md` của repo, mục *Sửa nội dung*. Mentee qua chương trình có thể làm **mentor batch sau** (Q2/2027): các mục 🟢 và trang này là bước chuẩn bị.

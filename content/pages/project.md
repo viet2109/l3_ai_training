@@ -21,7 +21,7 @@ Mock project là nơi **9 checkpoint gặp nhau**. Bài đánh giá cuối gồm
 ## Chọn đề tài: 5 tiêu chí
 
 - [ ] **Đau thật**: một việc lặp lại, tốn thời gian trong công việc của bạn (hoặc lấy từ danh sách đề bài của chương trình nếu có)
-- [ ] **Nhỏ**: một người làm xong phần lõi trong **10–12 giờ**
+- [ ] **Nhỏ**: một người làm xong phần lõi trong **khoảng 8 giờ** (khoảng 2 giờ mỗi cuối tuần)
 - [ ] **Local + dữ liệu giả**: chạy trên máy cá nhân, không đụng dữ liệu công ty (xem [quy tắc dữ liệu](#/p/setup))
 - [ ] **Đầu ra kiểm chứng được**: có cách kiểm tra đúng/sai bằng code (schema, test, so khớp)
 - [ ] **Có chỗ cho workflow/agent**: không chỉ là một lần gọi model
